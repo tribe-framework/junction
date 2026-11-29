@@ -32,6 +32,36 @@ export default class VersionUpgradesModalComponent extends Component {
     return this.status?.tribe ?? null;
   }
 
+  get framework() {
+    return this.status?.framework ?? null;
+  }
+
+  get frameworkUpToDate() {
+    return (
+      !!this.framework?.latest &&
+      this.framework.installed === this.framework.latest.tag
+    );
+  }
+
+  get canUpgradeFramework() {
+    return (
+      this.status?.ready &&
+      this.framework?.available &&
+      !!this.framework?.latest &&
+      !this.frameworkUpToDate &&
+      !this.isBusy
+    );
+  }
+
+  get frameworkPrevious() {
+    const previous = this.framework?.previous;
+    if (!previous) return null;
+    return {
+      date: this.formatDate(previous.created_at),
+      label: previous.version ?? 'unknown version',
+    };
+  }
+
   get junctionUpToDate() {
     return (
       !!this.junction?.latest &&
@@ -152,6 +182,23 @@ export default class VersionUpgradesModalComponent extends Component {
   }
 
   @action
+  upgradeFramework() {
+    this.run(
+      'upgrade_framework',
+      `Update Tribe to ${this.framework.latest.tag}? Everything except .env, docker-compose.yml, logs, applications, uploads and config/mysql/my.cnf is replaced. The current version is kept for one revert.`,
+    );
+  }
+
+  @action
+  revertFramework() {
+    const previous = this.frameworkPrevious;
+    this.run(
+      'revert_framework',
+      `Revert Tribe to ${previous.label} from ${previous.date}? The current version is not kept after the revert.`,
+    );
+  }
+
+  @action
   upgradeTribe() {
     this.run(
       'upgrade_tribe',
@@ -248,11 +295,83 @@ export default class VersionUpgradesModalComponent extends Component {
                 <div class="alert alert-warning">
                   The backups folder is not available to Tribe. Upgrades stay
                   disabled until
-                  <code>applications/.versions</code>
+                  <code>uploads/.versions</code>
                   is mounted at
                   <code>/var/www/versions</code>.
                 </div>
               {{/if}}
+
+              <div class="card mb-4">
+                <div
+                  class="card-header d-flex align-items-center justify-content-between"
+                >
+                  <span class="fw-bold"><i class="fa-solid fa-cubes"></i>
+                    Tribe framework</span>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-primary"
+                    disabled={{not this.canUpgradeFramework}}
+                    {{on "click" this.upgradeFramework}}
+                  >
+                    {{#if (eq this.runningAction "upgrade_framework")}}
+                      <i class="fa-solid fa-spinner fa-spin"></i>
+                      Updating
+                    {{else}}
+                      <i class="fa-solid fa-cloud-arrow-down"></i>
+                      Update
+                    {{/if}}
+                  </button>
+                </div>
+                <div class="card-body small">
+                  <div>Installed:
+                    <span class="font-monospace">{{if
+                        this.framework.installed
+                        this.framework.installed
+                        "unknown"
+                      }}</span></div>
+                  <div>Latest commit:
+                    {{#if this.framework.latest}}
+                      <a
+                        class="font-monospace"
+                        href={{this.framework.latest.html_url}}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >{{this.framework.latest.tag}}</a>
+                      {{#if this.frameworkUpToDate}}
+                        <span class="text-success">(up to date)</span>
+                      {{/if}}
+                    {{else}}
+                      <span
+                        class="text-danger"
+                      >{{this.framework.latest_error}}</span>
+                    {{/if}}
+                  </div>
+                  {{#if (not this.framework.available)}}
+                    <div class="text-danger mt-2">The project folder is not
+                      mounted or not writable at
+                      <code>/var/www/project</code>
+                      in the Tribe container.</div>
+                  {{/if}}
+
+                  {{#if this.frameworkPrevious}}
+                    <div
+                      class="d-flex align-items-center justify-content-between mt-3 pt-2 border-top"
+                    >
+                      <span class="font-monospace text-muted">Previous:
+                        {{this.frameworkPrevious.label}}
+                        ·
+                        {{this.frameworkPrevious.date}}</span>
+                      <button
+                        type="button"
+                        class="btn btn-outline-warning btn-sm py-0 px-2"
+                        disabled={{this.isBusy}}
+                        {{on "click" this.revertFramework}}
+                      ><i class="fa-solid fa-rotate-left"></i>
+                        Revert</button>
+                    </div>
+                  {{/if}}
+                </div>
+              </div>
 
               <div class="card mb-4">
                 <div
