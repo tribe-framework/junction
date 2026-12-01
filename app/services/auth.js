@@ -12,7 +12,6 @@ export default class AuthService extends Service {
   @tracked isLoggedIn = false;
   @tracked goToRouteAfterLogin = 'index';
   @tracked goToSlugAfterLogin = '';
-  @tracked projectDescription = '';
   @tracked implementationSummary = '';
   @tracked blueprintLink = '';
 

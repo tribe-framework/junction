@@ -175,9 +175,9 @@ export default class HeaderComponent extends Component {
                   <li><a
                       class="dropdown-item"
                       data-bs-toggle="modal"
-                      data-bs-target="#blueprintConsultationModal"
+                      data-bs-target="#pasteBlueprintModal"
                       href="#"
-                    >Implementation summary</a></li>
+                    >Paste a blueprint</a></li>
                   <li><a
                       {{on "click" this.blueprints.downloadCurrentBlueprint}}
                       class="dropdown-item"

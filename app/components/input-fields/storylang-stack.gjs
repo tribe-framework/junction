@@ -11,7 +11,6 @@ export default class InputFieldsStorylangStack extends Component {
   @service object;
   @service colormodes;
   @service types;
-  @service type;
 
   @action
   updateObject() {
@@ -36,41 +35,6 @@ export default class InputFieldsStorylangStack extends Component {
     }
   }
 
-  @action
-  async getAI() {
-    if (
-      this.object.currentObject.modules.storylang_stack.platformDescription !=
-      ''
-    ) {
-      console.log(
-        this.object.currentObject.modules.storylang_stack.platformDescription,
-      );
-      console.log(this.types.simplifiedJson);
-      this.type.loadingSearchResults = true;
-      let response = await fetch(
-        'https://tribe.junction.express/custom/anthropic/get-storylang.php',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            platform_description:
-              this.object.currentObject.modules.storylang_stack
-                .platformDescription,
-            simplified_types: this.types.simplifiedJson,
-          }),
-        },
-      );
-      let data = await response.json();
-
-      if (data !== undefined && data && data.json) {
-        let data_json = data.json;
-        console.log(data_json);
-      }
-      this.type.loadingSearchResults = false;
-    }
-  }
   <template>
     {{#if this.object.currentObject}}
       <div class="mb-3">
@@ -96,16 +60,11 @@ export default class InputFieldsStorylangStack extends Component {
             <div class="my-3">
               <Textarea
                 @value={{this.object.currentObject.modules.storylang_stack.platformDescription}}
-                placeholder="Describe your platform for AI to generate your initial codebase architecture"
+                placeholder="Describe your platform"
                 class="form-control border border-1 border-primary"
                 rows="6"
                 {{on "change" this.updateObject}}
               />
-              <button
-                class="btn btn-sm btn-primary mt-2"
-                type="button"
-                {{on "click" this.getAI}}
-              >Generate platform map using AI</button>
             </div>
           </div>
 

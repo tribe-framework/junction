@@ -209,15 +209,6 @@ export default class PageSummaryCardComponent extends Component {
           {{/each-in}}
 
           {{#if (gt this.typesCount 6)}}
-            {{#if this.types.json.modules.webapp.implementation_summary}}
-              <div class="ignore-elements btn-group m-2" role="group"><button
-                  type="button"
-                  id="blueprintConsultationModal-btn"
-                  data-bs-toggle="modal"
-                  data-bs-target="#blueprintConsultationModal"
-                  class="text-capitalize fw-normal btn btn-outline-{{this.colormodes.inverseMode}}"
-                ><i class="fa-solid fa-circle-info"></i></button></div>
-            {{/if}}
             <div class="ignore-elements btn-group m-2" role="group"><button
                 id="track-new"
                 type="button"
@@ -274,7 +265,12 @@ export default class PageSummaryCardComponent extends Component {
                     class="text-{{this.colormodes.inverseMode}}"
                     href="#newModel"
                     data-bs-toggle="modal"
-                  >new track manually</a>
+                  >new track manually</a>,
+                  <a
+                    class="text-{{this.colormodes.inverseMode}}"
+                    href="#pasteBlueprintModal"
+                    data-bs-toggle="modal"
+                  >paste a blueprint</a>
                   or select one of your saved blueprints above.</div>
               </div>
             </div>

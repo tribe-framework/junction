@@ -7,6 +7,7 @@ import EditModel from '../components/types/edit-model.gjs';
 import DeleteModel from '../components/types/delete-model.gjs';
 import CsvImportExport from '../components/types/list-table/csv-import-export.gjs';
 import BlueprintObjectModal from '../components/types/blueprint-object-modal.gjs';
+import BlueprintJsonEditor from '../components/types/blueprints/json-editor.gjs';
 import EditObjectModal from '../components/types/edit-object-modal.gjs';
 import CopyObjectModal from '../components/types/copy-object-modal.gjs';
 import Modal from '../components/types/modules/modal.gjs';
@@ -29,6 +30,7 @@ import VersionUpgradesModal from '../components/version-upgrades/modal.gjs';
   <DeleteModel />
   <CsvImportExport />
   <BlueprintObjectModal />
+  <BlueprintJsonEditor />
   <EditObjectModal />
   <CopyObjectModal />
   <Modal />

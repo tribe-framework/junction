@@ -5,6 +5,17 @@ import { later } from '@ember/runloop';
 import { service } from '@ember/service';
 import { Modal } from 'bootstrap';
 
+export const BLUEPRINT_GUIDE_URL =
+  'https://raw.githubusercontent.com/tribe-framework/types.json/refs/heads/master/README.md';
+
+export const JUNCTION_TYPES = [
+  'file_record',
+  'blueprint_record',
+  'deleted_record',
+  'apikey_record',
+  'platform_record',
+];
+
 export default class BlueprintsService extends Service {
   @service colormodes;
   @service types;
@@ -94,27 +105,92 @@ export default class BlueprintsService extends Service {
     );
   }
 
+  parseBlueprint(input) {
+    let parsed = input;
+
+    if (typeof input === 'string') {
+      const text = input
+        .trim()
+        .replace(/^```(?:json)?\s*/i, '')
+        .replace(/\s*```$/, '');
+      parsed = JSON.parse(text);
+    }
+
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error('The blueprint must be a JSON object.');
+    }
+
+    const types = {};
+    Object.entries(parsed).forEach(([slug, definition]) => {
+      if (JUNCTION_TYPES.includes(slug)) return;
+
+      if (slug === 'webapp') {
+        const { total_objects, size_in_gb, ...webapp } = definition ?? {};
+        types.webapp = webapp;
+        return;
+      }
+
+      if (
+        !definition ||
+        typeof definition !== 'object' ||
+        !Array.isArray(definition.modules)
+      ) {
+        throw new Error(`Track "${slug}" has no modules array.`);
+      }
+
+      const { total_objects, ...track } = definition;
+      types[slug] = track;
+    });
+
+    if (!Object.keys(types).some((slug) => slug !== 'webapp')) {
+      throw new Error('The blueprint has no tracks.');
+    }
+
+    return types;
+  }
+
+  @action
+  async saveExternalBlueprint(title, input) {
+    const types = this.parseBlueprint(input);
+
+    const record = this.store.createRecord('blueprint_record', {
+      modules: {
+        title: title || types.webapp?.name || 'Pasted blueprint',
+        active: false,
+        blueprint: JSON.stringify(types, null, 2),
+        content_privacy: 'private',
+      },
+    });
+
+    await record.save();
+    await this.getBlueprints();
+  }
+
   @action
   async changeBlueprint(blueprint) {
     if (!blueprint || blueprint.modules === undefined) return;
 
-    const types_json = blueprint.modules.types_json;
-    if (!types_json) return;
+    let types;
+    try {
+      types = this.parseBlueprint(blueprint.modules.blueprint);
+    } catch (error) {
+      alert(error.message);
+      return;
+    }
 
     this.type.loadingSearchResults = true;
 
-    // Preserve the current webapp config, apply the blueprint's type definitions
-    var current_webapp = {};
-    Object.entries(this.types.json.modules).forEach((v) => {
-      if (v[0] === 'webapp') current_webapp['webapp'] = v[1];
-    });
+    const { total_objects, size_in_gb, ...webapp } =
+      this.types.json.modules.webapp ?? {};
+    types.webapp = webapp;
 
-    this.types.json.modules = {
-      ...Object.assign({}, current_webapp),
-      ...Object.assign({}, types_json),
+    blueprint.modules = {
+      ...blueprint.modules,
+      active: true,
+      blueprint: JSON.stringify(types, null, 2),
     };
 
-    await this.types.json.save();
+    await blueprint.save();
     window.location.href = '/';
   }
 
@@ -132,7 +208,6 @@ export default class BlueprintsService extends Service {
         if (v[0] === 'webapp') types_json['webapp'] = v[1];
       });
 
-      types_json['webapp']['implementation_summary'] = '';
       types_json['webapp']['project_description'] = '';
 
       this.types.json.modules = { ...Object.assign({}, types_json) };

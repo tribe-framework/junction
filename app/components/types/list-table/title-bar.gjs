@@ -85,21 +85,6 @@ export default class TypesListTableTitleBarComponent extends Component {
             (notEq this.type.currentType.slug "platform_record")
           )
         }}
-          {{#if
-            (and
-              this.types.json.modules.webapp.implementation_summary
-              this.types.json.modules.webapp.project_description
-            )
-          }}
-            <button
-              class="btn rounded-pill m-1 btn-outline-{{this.colormodes.inverseMode}}"
-              type="button"
-              data-bs-toggle="modal"
-              data-bs-target="#sampleDataPromptModal"
-            ><i class="fa-solid fa-wand-magic-sparkles"></i>
-              Sample Data</button>
-          {{/if}}
-
           <button
             class="btn rounded-pill m-1 btn-outline-{{this.colormodes.inverseMode}}"
             type="button"
