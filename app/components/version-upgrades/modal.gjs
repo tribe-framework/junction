@@ -37,18 +37,14 @@ export default class VersionUpgradesModalComponent extends Component {
   }
 
   get frameworkUpToDate() {
-    return (
-      !!this.framework?.latest &&
-      this.framework.installed === this.framework.latest.tag
-    );
+    return !!this.framework?.latest && !this.framework.update_available;
   }
 
   get canUpgradeFramework() {
     return (
       this.status?.ready &&
       this.framework?.available &&
-      !!this.framework?.latest &&
-      !this.frameworkUpToDate &&
+      this.framework?.update_available &&
       !this.isBusy
     );
   }
@@ -63,24 +59,29 @@ export default class VersionUpgradesModalComponent extends Component {
   }
 
   get junctionUpToDate() {
-    return (
-      !!this.junction?.latest &&
-      this.junction.installed === this.junction.latest.tag
-    );
+    return !!this.junction?.latest && !this.junction.update_available;
   }
 
   get canUpgradeJunction() {
     return (
       this.status?.ready &&
       this.junction?.available &&
-      !!this.junction?.latest &&
-      !this.junctionUpToDate &&
+      this.junction?.update_available &&
       !this.isBusy
     );
   }
 
+  get tribeUpToDate() {
+    return !!this.tribe?.latest && !this.tribe.update_available;
+  }
+
   get canUpgradeTribe() {
-    return this.status?.ready && this.tribe?.available && !this.isBusy;
+    return (
+      this.status?.ready &&
+      this.tribe?.available &&
+      this.tribe?.update_available &&
+      !this.isBusy
+    );
   }
 
   get junctionPrevious() {
@@ -98,8 +99,10 @@ export default class VersionUpgradesModalComponent extends Component {
     return {
       date: this.formatDate(previous.created_at),
       label:
-        (previous.version ?? []).find((p) => p.name === 'tribe/core')
-          ?.version ?? 'unknown version',
+        (typeof previous.version === 'string'
+          ? previous.version
+          : (previous.version ?? []).find((p) => p.name === 'tribe/core')
+              ?.version) ?? 'unknown version',
     };
   }
 
@@ -202,7 +205,7 @@ export default class VersionUpgradesModalComponent extends Component {
   upgradeTribe() {
     this.run(
       'upgrade_tribe',
-      'Run composer update for Tribe? The current packages are kept for one revert.',
+      `Update Tribe core to ${this.tribe.latest.tag}? The current version is kept for one revert.`,
     );
   }
 
@@ -220,7 +223,7 @@ export default class VersionUpgradesModalComponent extends Component {
     const previous = this.tribePrevious;
     this.run(
       'revert_tribe',
-      `Revert Tribe packages to tribe/core ${previous.label} from ${previous.date}? The current packages are not kept after the revert.`,
+      `Revert Tribe core to ${previous.label} from ${previous.date}? The current version is not kept after the revert.`,
     );
   }
 
@@ -329,7 +332,7 @@ export default class VersionUpgradesModalComponent extends Component {
                         this.framework.installed
                         "unknown"
                       }}</span></div>
-                  <div>Latest commit:
+                  <div>Latest tag:
                     {{#if this.framework.latest}}
                       <a
                         class="font-monospace"
@@ -401,7 +404,7 @@ export default class VersionUpgradesModalComponent extends Component {
                         this.junction.installed
                         "unknown"
                       }}</span></div>
-                  <div>Latest build:
+                  <div>Latest tag:
                     {{#if this.junction.latest}}
                       <a
                         class="font-monospace"
@@ -448,7 +451,7 @@ export default class VersionUpgradesModalComponent extends Component {
                   class="card-header d-flex align-items-center justify-content-between"
                 >
                   <span class="fw-bold"><i class="fa-brands fa-php"></i>
-                    Tribe composer packages</span>
+                    Tribe core</span>
                   <button
                     type="button"
                     class="btn btn-sm btn-primary"
@@ -460,21 +463,34 @@ export default class VersionUpgradesModalComponent extends Component {
                       Updating
                     {{else}}
                       <i class="fa-solid fa-cloud-arrow-down"></i>
-                      composer update
+                      Update
                     {{/if}}
                   </button>
                 </div>
                 <div class="card-body small">
-                  {{#each this.tribe.packages as |pkg|}}
-                    <div class="d-flex justify-content-between">
-                      <span class="font-monospace">{{pkg.name}}</span>
-                      <span class="font-monospace text-muted">{{if
-                          pkg.version
-                          pkg.version
-                          "not installed"
-                        }}</span>
-                    </div>
-                  {{/each}}
+                  <div>Installed:
+                    <span class="font-monospace">{{if
+                        this.tribe.installed
+                        this.tribe.installed
+                        "unknown"
+                      }}</span></div>
+                  <div>Latest tag:
+                    {{#if this.tribe.latest}}
+                      <a
+                        class="font-monospace"
+                        href={{this.tribe.latest.html_url}}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >{{this.tribe.latest.tag}}</a>
+                      {{#if this.tribeUpToDate}}
+                        <span class="text-success">(up to date)</span>
+                      {{/if}}
+                    {{else}}
+                      <span
+                        class="text-danger"
+                      >{{this.tribe.latest_error}}</span>
+                    {{/if}}
+                  </div>
                   {{#if (not this.tribe.healthy)}}
                     <div class="text-danger mt-2">The installed packages do not
                       load. Revert to the previous version below.</div>
@@ -489,7 +505,6 @@ export default class VersionUpgradesModalComponent extends Component {
                       class="d-flex align-items-center justify-content-between mt-3 pt-2 border-top"
                     >
                       <span class="font-monospace text-muted">Previous:
-                        tribe/core
                         {{this.tribePrevious.label}}
                         ·
                         {{this.tribePrevious.date}}</span>
