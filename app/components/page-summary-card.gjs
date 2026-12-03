@@ -25,6 +25,10 @@ export default class PageSummaryCardComponent extends Component {
   @tracked modules = Object.entries(this.types.json.modules);
   @tracked reloadTypes = false;
 
+  objectCount = (type) => {
+    return this.type.objectCounts[type.slug] ?? type.total_objects;
+  };
+
   get typesCount() {
     return this.modules.length;
   }
@@ -204,7 +208,7 @@ export default class PageSummaryCardComponent extends Component {
                 >{{type.plural}}
                   <span
                     class="badge text-bg-light fw-light rounded-2 small"
-                  >{{type.total_objects}}</span></button></div>
+                  >{{this.objectCount type}}</span></button></div>
             {{/if}}
           {{/each-in}}
 

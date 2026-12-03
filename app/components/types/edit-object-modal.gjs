@@ -69,10 +69,12 @@ export default class TypesEditObjectModalComponent extends Component {
   async pushObjects() {
     let vvv = this.objectModules;
 
-    await this.type.selectedRowIDs[this.type.currentType.slug].forEach((id) => {
-      this.store.findRecord(this.type.currentType.slug, id).then((obj) => {
+    const ids = this.type.selectedRowIDs[this.type.currentType.slug];
+    await Promise.all(
+      ids.map((id) =>
+        this.store.findRecord(this.type.currentType.slug, id).then(async (obj) => {
         obj.modules = { ...vvv };
-        obj.save();
+        await obj.save();
 
         if (
           this.type.currentType.api_hooks !== undefined &&
@@ -87,18 +89,21 @@ export default class TypesEditObjectModalComponent extends Component {
             body: JSON.stringify({ id: obj.id }),
           });
         }
-      });
-    });
+      }),
+      ),
+    );
 
     this.type.emptySelectedRowsInType(this.type.currentType.slug);
+    await this.types.fetchAgain();
     this.type.loadTypeObjects(this.type.currentType);
-    this.types.fetchAgain();
   }
 
   @action
   async deleteObjects() {
-    await this.type.selectedRowIDs[this.type.currentType.slug].forEach((id) => {
-      this.store
+    const ids = this.type.selectedRowIDs[this.type.currentType.slug];
+    await Promise.all(
+      ids.map((id) =>
+        this.store
         .findRecord(this.type.currentType.slug, id)
         .then(async (obj) => {
           await obj.destroyRecord();
@@ -117,11 +122,13 @@ export default class TypesEditObjectModalComponent extends Component {
               body: JSON.stringify({ id: id }),
             });
           }
-        });
-    });
+        }),
+      ),
+    );
 
     this.type.emptySelectedRowsInType(this.type.currentType.slug);
-    this.types.fetchAgain();
+    await this.types.fetchAgain();
+    this.type.loadTypeObjects(this.type.currentType);
   }
 
   @action

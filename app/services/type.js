@@ -38,7 +38,20 @@ export default class TypeService extends Service {
   @tracked sortOrder = A([]);
 
   @tracked showClearSearchButton = false;
-  @tracked totalObjects = this.currentType.total_objects;
+  @tracked totalObjects = this.currentType?.total_objects ?? 0;
+  @tracked objectCounts = {};
+
+  storedTotalObjects(slug) {
+    return this.types.json?.modules?.[slug]?.total_objects ?? 0;
+  }
+
+  totalFromMeta(result) {
+    return result?.meta?.total_objects;
+  }
+
+  setObjectCount(slug, count) {
+    this.objectCounts = { ...this.objectCounts, [slug]: count };
+  }
 
   @tracked editObjectModal = document.getElementById('editObjectModal');
   @tracked showModalEvents = A([]);
@@ -294,45 +307,52 @@ export default class TypeService extends Service {
 
   @action
   async search() {
-    if (this.isAdvancedSearch) this.advancedSearch();
+    if (this.isAdvancedSearch) await this.advancedSearch();
     else if (this.searchQuery != '') {
+      const slug = this.currentType.slug;
       this.isAdvancedSearch = false;
       this.loadingSearchResults = true;
       this.objectsInType = null;
-      this.objectsInType = await this.store.query(this.currentType.slug, {
+      const result = await this.store.query(slug, {
         show_public_objects_only: false,
-        sort: this.sortFieldQuery[this.currentType.slug],
+        sort: this.sortFieldQuery[slug],
         page: {
-          limit: this.currentPageLength[this.currentType.slug],
-          offset: this.currentPageOffset[this.currentType.slug],
+          limit: this.currentPageLength[slug],
+          offset: this.currentPageOffset[slug],
         },
         filter: { title: this.searchQuery },
       });
+      if (this.currentType?.slug !== slug) return;
+      this.objectsInType = result;
       this.loadingSearchResults = false;
-      if (
-        this.objectsInType.meta !== undefined &&
-        this.objectsInType.meta.total_objects !== undefined
-      )
-        this.totalObjects = this.objectsInType.meta.total_objects;
-    } else this.clearSearch();
+      const total = this.totalFromMeta(result);
+      if (total !== undefined) this.totalObjects = total;
+    } else await this.clearSearch();
   }
 
   @action
   async clearSearch() {
     if (this.currentType?.slug) {
+      const slug = this.currentType.slug;
       this.isAdvancedSearch = false;
-      this.totalObjects = this.currentType.total_objects;
+      this.totalObjects =
+        this.objectCounts[slug] ?? this.storedTotalObjects(slug);
       this.loadingSearchResults = true;
       this.objectsInType = null;
 
-      this.objectsInType = await this.store.query(this.currentType.slug, {
+      const result = await this.store.query(slug, {
         show_public_objects_only: false,
-        sort: this.sortFieldQuery[this.currentType.slug],
+        sort: this.sortFieldQuery[slug],
         page: {
-          limit: this.currentPageLength[this.currentType.slug],
-          offset: this.currentPageOffset[this.currentType.slug],
+          limit: this.currentPageLength[slug],
+          offset: this.currentPageOffset[slug],
         },
       });
+      if (this.currentType?.slug !== slug) return;
+      this.objectsInType = result;
+      const total = this.totalFromMeta(result) ?? this.storedTotalObjects(slug);
+      this.totalObjects = total;
+      this.setObjectCount(slug, total);
     }
 
     this.showClearSearchButton = false;
@@ -341,26 +361,26 @@ export default class TypeService extends Service {
 
   @action
   async advancedSearch() {
+    const slug = this.currentType.slug;
     this.isAdvancedSearch = true;
     this.loadingSearchResults = true;
     this.objectsInType = null;
-    this.objectsInType = await this.store.query(this.currentType.slug, {
+    const result = await this.store.query(slug, {
       show_public_objects_only: false,
-      sort: this.sortFieldQuery[this.currentType.slug],
+      sort: this.sortFieldQuery[slug],
       page: {
-        limit: this.currentPageLength[this.currentType.slug],
-        offset: this.currentPageOffset[this.currentType.slug],
+        limit: this.currentPageLength[slug],
+        offset: this.currentPageOffset[slug],
       },
       filter: { ...this.advancedSearchQuery },
     });
+    if (this.currentType?.slug !== slug) return;
+    this.objectsInType = result;
 
     this.showClearSearchButton = true;
     this.loadingSearchResults = false;
-    if (
-      this.objectsInType.meta !== undefined &&
-      this.objectsInType.meta.total_objects !== undefined
-    )
-      this.totalObjects = this.objectsInType.meta.total_objects;
+    const total = this.totalFromMeta(result);
+    if (total !== undefined) this.totalObjects = total;
   }
 
   @action

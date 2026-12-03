@@ -15,7 +15,9 @@ export default class TypesService extends Service {
   @action
   async fetchAgain() {
     if (ENV.TribeENV.API_URL !== undefined && ENV.TribeENV.API_URL != '') {
-      this.json = await this.store.findRecord('webapp', '0', {});
+      this.json = await this.store.findRecord('webapp', '0', {
+        reload: true,
+      });
       let owner = getOwner(this);
 
       Object.entries(this.json.modules).forEach(([modelName, modelData]) => {
@@ -33,6 +35,7 @@ export default class TypesService extends Service {
 
       this.json = await this.store.findRecord('webapp', '0', {
         include: ['total_objects'],
+        reload: true,
       });
       this.json = this.json;
       this.simplifiedJson = this.convertTypesToSimplified(this.json);
