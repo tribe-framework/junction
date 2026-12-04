@@ -13,4 +13,5 @@ Router.map(function () {
   this.route('public', { path: '/public/form/:slug' });
   this.route('docs');
   this.route('dist');
+  this.route('threads');
 });

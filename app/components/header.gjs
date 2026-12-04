@@ -17,6 +17,12 @@ export default class HeaderComponent extends Component {
   @service types;
   @service router;
   @service type;
+  @service loom;
+
+  constructor(owner, args) {
+    super(owner, args);
+    this.loom.ensureLoaded();
+  }
 
   @action
   blueprintsDropdown() {
@@ -255,6 +261,12 @@ export default class HeaderComponent extends Component {
                         class="fa-solid fa-magnifying-glass"
                       ></i>
                       Search Uploads</LinkTo></li>
+                  {{#if this.loom.isLoom}}
+                    <li><LinkTo class="dropdown-item" @route="threads"><i
+                          class="fa-solid fa-network-wired"
+                        ></i>
+                        Threads</LinkTo></li>
+                  {{/if}}
                   <li><a
                       class="dropdown-item"
                       {{on
