@@ -1,5 +1,12 @@
-import { modifier } from 'ember-modifier';
+import Modifier from 'ember-modifier';
+import { untrack } from '@glimmer/validator';
 
-export default modifier(function didInsert(element, [fn, ...args], named) {
-	fn(element, args, named);
-});
+export default class DidInsertModifier extends Modifier {
+	installed = false;
+
+	modify(element, [fn, ...args], named) {
+		if (this.installed) return;
+		this.installed = true;
+		untrack(() => fn(element, args, named));
+	}
+}
