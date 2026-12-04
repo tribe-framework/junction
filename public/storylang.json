@@ -115,6 +115,11 @@
       "tracked_vars": [{ "json": "string" }],
       "actions": [{ "fetch-again": ["webapp"] }],
       "services": ["store"]
+    },
+    {
+      "slug": "versions",
+      "tracked_vars": [{ "junction": "string" }, { "framework": "string" }, { "tribe": "string" }],
+      "actions": [{ "load": ["upgrades.php"] }, { "refresh": ["upgrades.php"] }]
     }
   ],
   "types": [{ "slug": "blueprint_record" }, { "slug": "file_record" }, { "slug": "webapp" }],
@@ -163,9 +168,14 @@
     },
     {
       "slug": "footer",
-      "tracked_vars": [{ "year-now": "string" }],
-      "inherited_args": [{ "index": "var" }, { "width": "var" }, { "color": "var" }],
-      "getters": ["hide-postcode-attribution"],
+      "inherited_args": [{ "index": "var" }],
+      "components": ["attribution"],
+      "services": ["colormodes", "versions"]
+    },
+    {
+      "slug": "attribution",
+      "inherited_args": [{ "index": "var" }],
+      "components": ["logo/flame"],
       "services": ["colormodes"]
     },
     {

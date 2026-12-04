@@ -1,18 +1,12 @@
 import Component from '@glimmer/component';
-import { tracked } from '@glimmer/tracking';
-import ENV from 'junction/config/environment';
 import { service } from '@ember/service';
-import Flame from './logo/flame.gjs';
+import didInsert from '../modifiers/did-insert.js';
+import Attribution from './attribution.gjs';
 
 export default class FooterComponent extends Component {
   @service colormodes;
-  @tracked yearNow = new Date().getFullYear();
+  @service versions;
 
-  get hidePostcodeAttribution() {
-    if (ENV.HIDE_TRIBE_ATTRIBUTION !== undefined)
-      return ENV.HIDE_TRIBE_ATTRIBUTION;
-    else return false;
-  }
   <template>
     <footer
       class="mt-auto text-{{if @index 'light' this.colormodes.inverseMode}}
@@ -21,52 +15,33 @@ export default class FooterComponent extends Component {
     >
 
       <div class="container">
-        {{#unless this.hidePostcodeAttribution}}
-          <div class="row">
-            <div class="col-md small my-2">
-              <div
-                class="d-flex align-items-center justify-content-lg-start justify-content-center"
-              >
-                <div class="d-flex align-items-center justify-content-start">
-                  <span class="me-2">Built with</span><i
-                    class="fa-solid fa-heart text-danger fs-5"
-                  ></i><span class="mx-2">by</span>
-                </div>
-                <div
-                  class="d-flex align-items-center justify-content-start mt-n1"
-                >
-                  <a
-                    href="https://tribe-framework.org"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  ><Flame
-                      @width="25"
-                      @color="var(--bs-{{if
-                        @index
-                        'light'
-                        this.colormodes.inverseMode
-                      }})"
-                    /></a>
-                </div>
-              </div>
-              <div
-                class="d-flex align-items-center my-3 justify-content-lg-start justify-content-center"
-              ><span style="transform: scaleX(-1);">&copy;</span>&nbsp;2019 -
-                {{this.yearNow}}&nbsp;&nbsp;
-                <a
-                  href="https://github.com/tribe-framework"
-                  class="text-decoration-none text-{{if
-                      @index
-                      'light'
-                      this.colormodes.inverseMode
-                    }}"
-                ><i class="fa-brands fa-github fs-5"></i></a></div>
-            </div>
-
-            <div class="col-md small my-2">
-            </div>
+        <div class="row">
+          <div class="col-md small my-2">
+            <Attribution @index={{@index}} />
           </div>
-        {{/unless}}
+
+          <div
+            class="col-md small my-2 d-flex align-items-start justify-content-lg-end justify-content-center"
+            {{didInsert this.versions.load}}
+          >
+            <a
+              href="#"
+              data-bs-toggle="modal"
+              data-bs-target="#versionUpgradesModal"
+              title="Version upgrades"
+              class="text-decoration-none font-monospace opacity-75 text-{{if
+                  @index
+                  'light'
+                  this.colormodes.inverseMode
+                }}"
+            ><i class="fa-solid fa-circle-up me-1"></i>Junction
+              {{if this.versions.junction this.versions.junction "unknown"}}
+              · Tribe
+              {{if this.versions.framework this.versions.framework "unknown"}}
+              · Tribe core
+              {{if this.versions.tribe this.versions.tribe "unknown"}}</a>
+          </div>
+        </div>
       </div>
     </footer>
   </template>

@@ -2,12 +2,21 @@ import Component from '@glimmer/component';
 import { action } from '@ember/object';
 import { tracked } from '@glimmer/tracking';
 import { on } from '@ember/modifier';
+import { service } from '@ember/service';
 import ENV from 'junction/config/environment';
 import didInsert from '../../modifiers/did-insert.js';
 import not from 'ember-truth-helpers/helpers/not';
 import eq from 'ember-truth-helpers/helpers/eq';
 
+const SOURCE_LABELS = {
+  github: 'GitHub',
+  custom: 'applications/junction',
+  loom: 'Loom',
+};
+
 export default class VersionUpgradesModalComponent extends Component {
+  @service versions;
+
   @tracked status = null;
   @tracked isLoading = false;
   @tracked runningAction = null;
@@ -15,6 +24,10 @@ export default class VersionUpgradesModalComponent extends Component {
   @tracked successMessage = null;
   @tracked log = '';
   @tracked reloadJunction = false;
+  @tracked buildLog = '';
+  @tracked buildState = null;
+  buildOffset = 0;
+  buildTimer = null;
 
   get endpoint() {
     return (ENV.TribeENV?.API_URL ?? '').replace(/\/+$/, '') + '/upgrades.php';
@@ -34,6 +47,53 @@ export default class VersionUpgradesModalComponent extends Component {
 
   get framework() {
     return this.status?.framework ?? null;
+  }
+
+  get custom() {
+    return this.status?.custom ?? null;
+  }
+
+  get junctionSource() {
+    return SOURCE_LABELS[this.junction?.source] ?? 'GitHub';
+  }
+
+  get junctionLatestLabel() {
+    return this.junction?.source === 'github' ? 'Latest tag' : 'Prepared dist';
+  }
+
+  get customFiles() {
+    return (this.custom?.files ?? []).join(', ');
+  }
+
+  get customDist() {
+    const dist = this.custom?.dist;
+    if (!dist) return null;
+    return {
+      version: dist.version,
+      date: this.formatDate(dist.built_at),
+      current: !this.custom.rebuild_available,
+    };
+  }
+
+  get isBuilding() {
+    return (
+      this.custom?.pending === true ||
+      this.buildState?.state === 'running' ||
+      this.custom?.build?.state === 'running'
+    );
+  }
+
+  get lastBuild() {
+    return this.buildState ?? this.custom?.build ?? null;
+  }
+
+  get canBuild() {
+    return (
+      this.status?.ready &&
+      this.custom?.builder &&
+      !this.isBuilding &&
+      !this.isBusy
+    );
   }
 
   get frameworkUpToDate() {
@@ -112,12 +172,54 @@ export default class VersionUpgradesModalComponent extends Component {
 
   @action
   setup(element) {
-    element.addEventListener('show.bs.modal', () => {
+    element.addEventListener('show.bs.modal', async () => {
       this.errorMessage = null;
       this.successMessage = null;
       this.log = '';
-      this.loadStatus();
+      await this.loadStatus();
+      if (this.isBuilding) this.watchBuild();
     });
+    element.addEventListener('hidden.bs.modal', () => this.stopWatching());
+  }
+
+  willDestroy() {
+    super.willDestroy(...arguments);
+    this.stopWatching();
+  }
+
+  stopWatching() {
+    clearTimeout(this.buildTimer);
+    this.buildTimer = null;
+  }
+
+  watchBuild() {
+    this.stopWatching();
+    this.buildLog = '';
+    this.buildOffset = 0;
+    this.pollBuild();
+  }
+
+  async pollBuild() {
+    try {
+      const response = await fetch(
+        `${this.endpoint}?build=1&offset=${this.buildOffset}`,
+        { headers: { Accept: 'application/json' } },
+      );
+      const data = await response.json();
+      if (data.status === 'success') {
+        this.buildLog = data.reset ? data.log : this.buildLog + data.log;
+        this.buildOffset = data.offset;
+        this.buildState = data.build;
+        if (!data.pending && data.build?.state !== 'running') {
+          this.buildTimer = null;
+          await this.loadStatus();
+          return;
+        }
+      }
+    } catch {
+      this.buildState = null;
+    }
+    this.buildTimer = setTimeout(() => this.pollBuild(), 2000);
   }
 
   @action
@@ -164,6 +266,8 @@ export default class VersionUpgradesModalComponent extends Component {
         this.status = data;
         this.successMessage = data.message;
         if (data.reload_junction) this.reloadJunction = true;
+        if (name === 'build_junction') this.watchBuild();
+        this.versions.refresh();
       } else {
         this.errorMessage = data.error_message ?? 'The request failed.';
         this.loadStatus();
@@ -181,6 +285,14 @@ export default class VersionUpgradesModalComponent extends Component {
     this.run(
       'upgrade_junction',
       `Update Junction to ${this.junction.latest.tag}? The current version is kept for one revert.`,
+    );
+  }
+
+  @action
+  buildJunction() {
+    this.run(
+      'build_junction',
+      `Build a custom Junction from ${this.custom.latest?.tag ?? 'the latest tag'} with the files in applications/junction? The build runs in the background and takes several minutes. The installed Junction does not change until you update it.`,
     );
   }
 
@@ -381,7 +493,10 @@ export default class VersionUpgradesModalComponent extends Component {
                   class="card-header d-flex align-items-center justify-content-between"
                 >
                   <span class="fw-bold"><i class="fa-solid fa-layer-group"></i>
-                    Junction dist</span>
+                    Junction dist
+                    <span
+                      class="badge text-bg-secondary fw-normal ms-1"
+                    >{{this.junctionSource}}</span></span>
                   <button
                     type="button"
                     class="btn btn-sm btn-primary"
@@ -404,14 +519,20 @@ export default class VersionUpgradesModalComponent extends Component {
                         this.junction.installed
                         "unknown"
                       }}</span></div>
-                  <div>Latest tag:
+                  <div>{{this.junctionLatestLabel}}:
                     {{#if this.junction.latest}}
-                      <a
-                        class="font-monospace"
-                        href={{this.junction.latest.html_url}}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >{{this.junction.latest.tag}}</a>
+                      {{#if this.junction.latest.html_url}}
+                        <a
+                          class="font-monospace"
+                          href={{this.junction.latest.html_url}}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >{{this.junction.latest.tag}}</a>
+                      {{else}}
+                        <span
+                          class="font-monospace"
+                        >{{this.junction.latest.tag}}</span>
+                      {{/if}}
                       {{#if this.junctionUpToDate}}
                         <span class="text-success">(up to date)</span>
                       {{/if}}
@@ -445,6 +566,93 @@ export default class VersionUpgradesModalComponent extends Component {
                   {{/if}}
                 </div>
               </div>
+
+              {{#if this.custom}}
+                <div class="card mb-4">
+                  <div
+                    class="card-header d-flex align-items-center justify-content-between"
+                  >
+                    <span class="fw-bold"><i class="fa-solid fa-paintbrush"></i>
+                      Custom Junction build</span>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-primary"
+                      disabled={{not this.canBuild}}
+                      {{on "click" this.buildJunction}}
+                    >
+                      {{#if this.isBuilding}}
+                        <i class="fa-solid fa-spinner fa-spin"></i>
+                        Building
+                      {{else}}
+                        <i class="fa-solid fa-hammer"></i>
+                        Build
+                      {{/if}}
+                    </button>
+                  </div>
+                  <div class="card-body small">
+                    <div>Files:
+                      <span class="font-monospace">{{this.customFiles}}</span></div>
+                    <div>Prepared dist:
+                      {{#if this.customDist}}
+                        <span
+                          class="font-monospace"
+                        >{{this.customDist.version}}</span>
+                        <span class="text-muted">·
+                          {{this.customDist.date}}</span>
+                        {{#if this.customDist.current}}
+                          <span class="text-success">(up to date)</span>
+                        {{else}}
+                          <span class="text-warning">(rebuild available)</span>
+                        {{/if}}
+                      {{else}}
+                        <span class="text-muted">none yet</span>
+                      {{/if}}
+                    </div>
+                    <div>Latest Junction tag:
+                      {{#if this.custom.latest}}
+                        <a
+                          class="font-monospace"
+                          href={{this.custom.latest.html_url}}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >{{this.custom.latest.tag}}</a>
+                      {{else}}
+                        <span
+                          class="text-danger"
+                        >{{this.custom.latest_error}}</span>
+                      {{/if}}
+                    </div>
+                    {{#unless this.custom.builder}}
+                      <div class="text-danger mt-2">The
+                        <code>junction_builder</code>
+                        container is not running. Run
+                        <code>docker compose up -d</code>
+                        on the host.</div>
+                    {{/unless}}
+                    {{#if (eq this.lastBuild.state "error")}}
+                      <div class="text-danger mt-2">The last build failed:
+                        {{this.lastBuild.error}}</div>
+                    {{/if}}
+                    {{#if this.buildLog}}
+                      <details class="mt-2" open={{this.isBuilding}}>
+                        <summary class="text-muted">Build output</summary>
+                        <pre
+                          class="small bg-body-tertiary p-2 mt-2"
+                          style="max-height:240px"
+                        >{{this.buildLog}}</pre>
+                      </details>
+                    {{/if}}
+                    <div class="text-muted mt-2">A build prepares the dist only.
+                      Install it with Update on Junction dist.
+                      {{#if this.custom.is_loom}}
+                        Threads of this Loom without their own
+                        <code>applications/junction</code>
+                        files install it from their own Version upgrades
+                        window.
+                      {{/if}}</div>
+                  </div>
+                </div>
+              {{/if}}
 
               <div class="card">
                 <div
