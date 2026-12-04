@@ -229,7 +229,10 @@ export default class LoomThreadsComponent extends Component {
                         <td class="font-monospace">{{domain.domain}}</td>
                         <td>{{#if domain.nginx}}<i
                               class="fa-solid fa-check text-success"
-                            ></i>{{else}}<i
+                            ></i>
+                            <span
+                              class="text-muted font-monospace"
+                            >{{domain.nginx}}</span>{{else}}<i
                               class="fa-solid fa-minus text-muted"
                             ></i>{{/if}}</td>
                         <td>{{#if domain.cert}}<i
@@ -258,8 +261,8 @@ export default class LoomThreadsComponent extends Component {
                   {{on "click" (fn this.installDomains thread)}}
                 ><i class="fa-solid fa-globe"></i>
                   Install domains</button>
-                <span class="text-muted ms-2">Existing nginx sites are never
-                  replaced.</span>
+                <span class="text-muted ms-2">A domain that any nginx file already
+                  serves is refused.</span>
               {{else}}
                 <div class="text-muted">No public domains in this Thread's
                   .env. Set BARE_URL and the other URLs to install domains.</div>
