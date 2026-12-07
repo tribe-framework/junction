@@ -9,35 +9,27 @@ export default class AttributionComponent extends Component {
 
   <template>
     <div
-      class="d-flex align-items-center justify-content-lg-start justify-content-center"
+      class="d-flex flex-wrap align-items-center justify-content-center justify-content-lg-start column-gap-4 row-gap-2"
     >
-      <div class="d-flex align-items-center justify-content-start">
-        <span class="me-2">Built with</span><i
-          class="fa-solid fa-heart text-danger fs-5"
-        ></i><span class="mx-2">by</span>
+      <div class="d-flex align-items-center">
+        <span class="d-inline-block" style="transform: scaleX(-1);">&copy;</span>
+        <span class="ms-1">2019 - {{this.yearNow}}</span>
       </div>
-      <div class="d-flex align-items-center justify-content-start mt-n1">
-        <a
-          href="https://tribe-framework.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        ><Flame
-            @width="25"
-            @color="var(--bs-{{if @index 'light' this.colormodes.inverseMode}})"
-          /></a>
+      <div class="d-flex align-items-center">
+        <span class="me-2">Built with</span>
+        <i class="fa-solid fa-heart text-danger"></i>
+        <span class="mx-2">by</span>
+        <div class="d-flex align-items-center mt-n1">
+          <a
+            href="https://tribe-framework.org"
+            target="_blank"
+            rel="noopener noreferrer"
+          ><Flame
+              @width="22"
+              @color="var(--bs-{{if @index 'light' this.colormodes.inverseMode}})"
+            /></a>
+        </div>
       </div>
     </div>
-    <div
-      class="d-flex align-items-center my-3 justify-content-lg-start justify-content-center"
-    ><span style="transform: scaleX(-1);">&copy;</span>&nbsp;2019 -
-      {{this.yearNow}}&nbsp;&nbsp;
-      <a
-        href="https://github.com/tribe-framework"
-        class="text-decoration-none text-{{if
-            @index
-            'light'
-            this.colormodes.inverseMode
-          }}"
-      ><i class="fa-brands fa-github fs-5"></i></a></div>
   </template>
 }
