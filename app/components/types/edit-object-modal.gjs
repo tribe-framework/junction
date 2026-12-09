@@ -29,6 +29,7 @@ import Checkbox from '../input-fields/checkbox.gjs';
 import Editorjs from '../input-fields/editorjs.gjs';
 import Typeout from '../input-fields/typeout.gjs';
 import FileUploader from '../input-fields/file-uploader.gjs';
+import SingleFile from '../input-fields/single-file.gjs';
 import CsvFile from '../input-fields/csv-file.gjs';
 import HtmlFile from '../input-fields/html-file.gjs';
 import MdFile from '../input-fields/md-file.gjs';
@@ -669,6 +670,7 @@ export default class TypesEditObjectModalComponent extends Component {
                           (and
                             @multiEdit (eq module.input_type "file_uploader")
                           )
+                          (and @multiEdit (eq module.input_type "single-file"))
                           (and @multiEdit (eq module.input_type "csv-file"))
                           (and @multiEdit (eq module.input_type "html-file"))
                           (and @multiEdit (eq module.input_type "md-file"))
@@ -719,6 +721,15 @@ export default class TypesEditObjectModalComponent extends Component {
                         @object={{this.objectModules}}
                         @addToMultiField={{this.addToMultiField}}
                         @removeFromMultiField={{this.removeFromMultiField}}
+                      />
+
+                    {{else if (eq module.input_type "single-file")}}
+                      <SingleFile
+                        @mutObjectModuleValue={{this.mutObjectModuleValue}}
+                        @type={{this.type.currentType}}
+                        @module={{module}}
+                        @id={{this.objectID}}
+                        @object={{this.objectModules}}
                       />
 
                     {{else if (eq module.input_type "csv-file")}}

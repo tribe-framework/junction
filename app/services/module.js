@@ -58,6 +58,7 @@ export default class ModuleService extends Service {
       var: 'json',
       multi: false,
     },
+    { title: 'Single file', slug: 'single-file', var: 'json', multi: false },
     { title: 'CSV file', slug: 'csv-file', var: 'json', multi: false },
     { title: 'HTML file', slug: 'html-file', var: 'json', multi: false },
     { title: 'Markdown file', slug: 'md-file', var: 'json', multi: false },

@@ -46,6 +46,7 @@ export default class TypesListTableFindDuplicatesComponent extends Component {
     return current.modules.filter((m) => {
       return (
         m.input_type !== 'file_uploader' &&
+        m.input_type !== 'single-file' &&
         m.input_type !== 'csv-file' &&
         m.input_type !== 'html-file' &&
         m.input_type !== 'md-file' &&

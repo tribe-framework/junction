@@ -34,14 +34,27 @@ export default class InputFieldsSingleFileComponent extends Component {
     return 'copy-' + this.inputId;
   }
 
+  get extensions() {
+    return this.args.extensions ?? [];
+  }
+
   get accept() {
-    return this.args.extensions.map((ext) => '.' + ext).join(',');
+    return this.extensions.map((ext) => '.' + ext).join(',');
+  }
+
+  get icon() {
+    return this.args.icon ?? 'fa-file';
+  }
+
+  get label() {
+    return this.args.label ?? 'File';
   }
 
   filter = (file, files, index) => {
     if (index > 0) return false;
+    if (this.extensions.length === 0) return true;
     const ext = (file.name.split('.').pop() ?? '').toLowerCase();
-    if (this.args.extensions.includes(ext)) return true;
+    if (this.extensions.includes(ext)) return true;
     alert('Only ' + this.accept + ' files are allowed.');
     return false;
   };
@@ -101,11 +114,11 @@ export default class InputFieldsSingleFileComponent extends Component {
     <div class="mb-3"><div class="card px-0">
 
         <div class="card-header border-0 text-uppercase">
-          <i class="fa-solid {{@icon}}"></i>
+          <i class="fa-solid {{this.icon}}"></i>
           <span class="ms-1">{{if
               @module.input_placeholder
               @module.input_placeholder
-              @label
+              this.label
             }}
             {{if
               @module.input_required
@@ -166,8 +179,8 @@ export default class InputFieldsSingleFileComponent extends Component {
                   class="text-center text-muted w-100 fs-4 p-3"
                   style="border: 2px dashed #eee;"
                 ><i class="fa-solid fa-cloud-arrow-up"></i>&nbsp;&nbsp;Drag and
-                  drop a
-                  {{this.accept}}
+                  drop
+                  {{if this.accept (concat "a " this.accept) "a"}}
                   file here to upload it</div>
               {{/if}}
             </FileDropzone>
