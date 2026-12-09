@@ -16,6 +16,7 @@ import New from '../components/types/modules/new.gjs';
 import Modal0 from '../components/types/public/modal.gjs';
 import FindDuplicates from '../components/types/list-table/find-duplicates.gjs';
 import VersionUpgradesModal from '../components/version-upgrades/modal.gjs';
+import DocsModal from '../components/docs/modal.gjs';
 <template>
   {{pageTitle "Junction"}}
 
@@ -39,4 +40,5 @@ import VersionUpgradesModal from '../components/version-upgrades/modal.gjs';
   <Modal0 />
   <FindDuplicates />
   <VersionUpgradesModal />
+  <DocsModal />
 </template>

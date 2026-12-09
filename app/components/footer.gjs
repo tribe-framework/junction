@@ -32,11 +32,12 @@ export default class FooterComponent extends Component {
               class="text-reset text-decoration-none opacity-75"
             ><i class="fa-brands fa-github fs-5"></i></a>
             <a
-              href="https://tribe-framework.org"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-reset text-decoration-none opacity-75"
-            >Docs</a>
+              href="#"
+              data-bs-toggle="modal"
+              data-bs-target="#docsModal"
+              title="Docs"
+              class="text-reset text-decoration-none font-monospace opacity-50"
+            ><i class="fa-solid fa-book me-1"></i>Docs</a>
             <a
               href="#"
               data-bs-toggle="modal"

@@ -297,6 +297,11 @@ export default class HeaderComponent extends Component {
                   <li><a
                       class="dropdown-item"
                       data-bs-toggle="modal"
+                      data-bs-target="#docsModal"
+                    ><i class="fa-solid fa-book"></i> Docs</a></li>
+                  <li><a
+                      class="dropdown-item"
+                      data-bs-toggle="modal"
                       data-bs-target="#versionUpgradesModal"
                     ><i class="fa-solid fa-circle-up"></i>
                       Version upgrades</a></li>
