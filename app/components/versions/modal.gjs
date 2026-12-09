@@ -14,7 +14,7 @@ const SOURCE_LABELS = {
   loom: 'Loom',
 };
 
-export default class VersionUpgradesModalComponent extends Component {
+export default class VersionsModalComponent extends Component {
   @service versions;
 
   @tracked status = null;
@@ -360,7 +360,7 @@ export default class VersionUpgradesModalComponent extends Component {
             <h1 class="modal-title fs-5" id="versionUpgradesModalLabel"><i
                 class="fa-solid fa-circle-up"
               ></i>
-              Version upgrades</h1>
+              Versions</h1>
             <button
               type="button"
               class="btn-close"
@@ -647,7 +647,7 @@ export default class VersionUpgradesModalComponent extends Component {
                       {{#if this.custom.is_loom}}
                         Threads of this Loom without their own
                         <code>applications/junction</code>
-                        files install it from their own Version upgrades
+                        files install it from their own Versions
                         window.
                       {{/if}}</div>
                   </div>
@@ -736,7 +736,7 @@ export default class VersionUpgradesModalComponent extends Component {
           </div>
 
           <div class="modal-footer p-1 small text-muted justify-content-start">
-            Version upgrades only affect the software code. Your uploaded files and content remain intact.
+            Versions only affect the software code. Your uploaded files and content remain intact.
           </div>
         </div>
       </div>

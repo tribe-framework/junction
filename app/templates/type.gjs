@@ -26,8 +26,8 @@ import Footer from '../components/footer.gjs';
 
   <Header @webapp={{@controller.type.types.json.modules.webapp}} />
 
-  <div class="above-footer px-2">
-    <main class="flex-shrink-0 page a4 d2 mb-5">
+  <div class="px-2">
+    <main class="flex-shrink-0">
       <div class="container-xxl mx-auto px-0">
         <PageSummaryCard />
 

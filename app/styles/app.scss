@@ -101,10 +101,6 @@ $position-values: (
   width: 100vw;
 }
 
-.above-footer {
-  min-height: calc(100vh - 300px);
-}
-
 .nav-link.active {
   background-color: var(--bs-primary);
 }

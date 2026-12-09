@@ -11,7 +11,7 @@ export default class FooterComponent extends Component {
     <footer
       class="mt-auto text-{{if @index 'light' this.colormodes.inverseMode}}
         bg-{{if @index 'black' this.colormodes.mode}}
-        border-top py-4 mt-5 mb-0"
+        border-top py-4 mb-0"
       style="border-color: color-mix(in srgb, currentColor 15%, transparent) !important;"
     >
       <div class="container">
@@ -42,7 +42,7 @@ export default class FooterComponent extends Component {
               href="#"
               data-bs-toggle="modal"
               data-bs-target="#versionUpgradesModal"
-              title="Version upgrades"
+              title="Versions"
               class="text-reset text-decoration-none font-monospace opacity-50"
             ><i class="fa-solid fa-layer-group me-1"></i>Versions</a>
           </div>

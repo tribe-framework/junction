@@ -11,9 +11,9 @@ import Footer from '../components/footer.gjs';
 
   <Header @webapp={{@controller.types.json.modules.webapp}} />
 
-  <div class="above-footer px-2">
+  <div class="px-2">
 
-    <main class="flex-shrink-0 page a4 d2 mb-5" style="min-height:75vh">
+    <main class="flex-shrink-0" style="min-height:75vh">
 
       <div class="container mx-auto px-2">
         <div

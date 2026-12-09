@@ -304,7 +304,7 @@ export default class HeaderComponent extends Component {
                       data-bs-toggle="modal"
                       data-bs-target="#versionUpgradesModal"
                     ><i class="fa-solid fa-circle-up"></i>
-                      Version upgrades</a></li>
+                      Versions</a></li>
                   <li><a
                       {{on "click" this.auth.logout}}
                       class="dropdown-item"

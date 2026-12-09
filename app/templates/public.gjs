@@ -13,7 +13,7 @@ import Wordmark from '../components/logo/wordmark.gjs';
 
     <Header @webapp={{@model.modules.webapp}} @public={{true}} />
 
-    <div class="above-footer px-2">
+    <div class="px-2">
 
       <main class="flex-shrink-0 page a4 d2" style="min-height:75vh">
 

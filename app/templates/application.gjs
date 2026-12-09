@@ -15,7 +15,7 @@ import TrackApiModal from '../components/types/track-api-modal.gjs';
 import New from '../components/types/modules/new.gjs';
 import Modal0 from '../components/types/public/modal.gjs';
 import FindDuplicates from '../components/types/list-table/find-duplicates.gjs';
-import VersionUpgradesModal from '../components/version-upgrades/modal.gjs';
+import VersionsModal from '../components/versions/modal.gjs';
 import DocsModal from '../components/docs/modal.gjs';
 <template>
   {{pageTitle "Junction"}}
@@ -39,6 +39,6 @@ import DocsModal from '../components/docs/modal.gjs';
   <New />
   <Modal0 />
   <FindDuplicates />
-  <VersionUpgradesModal />
+  <VersionsModal />
   <DocsModal />
 </template>
