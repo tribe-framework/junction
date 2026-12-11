@@ -7,12 +7,21 @@ import { fn, get } from '@ember/helper';
 import didInsert from '../../modifiers/did-insert.js';
 import not from 'ember-truth-helpers/helpers/not';
 
-const NAME_RE = /^[a-z][a-z0-9_-]{1,31}$/;
+const NAME_RE = /^[a-z][a-z0-9-]{1,31}$/;
+
+function nameWords(raw) {
+  return String(raw ?? '')
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+}
 
 export default class LoomNewThreadComponent extends Component {
   @service loom;
 
-  @tracked name = '';
+  @tracked rawName = '';
   @tracked portBase = null;
   @tracked portRange = null;
   @tracked portFree = true;
@@ -22,16 +31,26 @@ export default class LoomNewThreadComponent extends Component {
   @tracked errorMessage = null;
   @tracked isLoading = false;
 
+  get name() {
+    return nameWords(this.rawName).join('-');
+  }
+
+  get projectName() {
+    return nameWords(this.rawName).join('_');
+  }
+
   get nameIsValid() {
     return NAME_RE.test(this.name);
   }
 
   get nameInvalid() {
-    return this.name !== '' && (!this.nameIsValid || this.nameTaken);
+    return this.rawName.trim() !== '' && (!this.nameIsValid || this.nameTaken);
   }
 
   get nameTaken() {
-    return this.loom.threads.some((t) => t.name === this.name);
+    return this.loom.threads.some(
+      (t) => t.name === this.name || t.project_name === this.projectName,
+    );
   }
 
   get targetDir() {
@@ -84,7 +103,7 @@ export default class LoomNewThreadComponent extends Component {
 
   @action
   updateName(event) {
-    this.name = event.target.value.trim().toLowerCase();
+    this.rawName = event.target.value;
   }
 
   @action
@@ -118,7 +137,7 @@ export default class LoomNewThreadComponent extends Component {
       values: this.values,
     });
     if (started) {
-      this.name = '';
+      this.rawName = '';
       this.portBase = null;
       this.fields = [];
       this.values = {};
@@ -154,16 +173,20 @@ export default class LoomNewThreadComponent extends Component {
                 class="form-control form-control-sm
                   {{if this.nameInvalid 'is-invalid'}}"
                 placeholder="my-project"
-                value={{this.name}}
+                value={{this.rawName}}
                 {{on "input" this.updateName}}
                 {{on "change" this.refresh}}
               />
               <div class="form-text font-monospace">{{this.targetDir}}</div>
+              {{#if this.projectName}}
+                <div class="form-text font-monospace">PROJECT_NAME={{this.projectName}}</div>
+              {{/if}}
               {{#if this.nameTaken}}
                 <div class="invalid-feedback">This Thread already exists.</div>
-              {{else if this.name}}
-                <div class="invalid-feedback">Use 2 to 32 lowercase letters,
-                  digits, hyphens or underscores, starting with a letter.</div>
+              {{else if this.rawName}}
+                <div class="invalid-feedback">Use 2 to 32 letters or digits,
+                  starting with a letter. Spaces, hyphens, underscores and
+                  camel case separate words.</div>
               {{/if}}
             </div>
 
