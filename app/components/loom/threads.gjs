@@ -59,6 +59,19 @@ export default class LoomThreadsComponent extends Component {
   }
 
   @action
+  switchOptional(thread, item) {
+    const enabled = !item.on;
+    const message = enabled
+      ? `Switch ${item.label} on for ${thread.name}? This starts its container.`
+      : `Switch ${item.label} off for ${thread.name}? This removes its container. Its data in uploads stays.` +
+        (item.domain
+          ? ` An nginx site for ${item.domain} stays until you remove it with sudo node vhost uninstall.`
+          : '');
+    if (!confirm(message)) return;
+    this.loom.run({ action: item.name, thread: thread.name, enabled });
+  }
+
+  @action
   installDomains(thread) {
     const chosen = thread.domains.filter((d) =>
       this.isPicked(thread, d, 'service'),
@@ -200,6 +213,29 @@ export default class LoomThreadsComponent extends Component {
                     Dist PHP</a>
                 {{/if}}
               </div>
+
+              {{#each thread.optional as |item|}}
+                <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+                  <span class="fw-bold">{{item.label}}</span>
+                  <span
+                    class="badge text-bg-{{if item.on 'success' 'secondary'}}"
+                  >{{if item.on "on" "off"}}</span>
+                  {{#if item.available}}
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-secondary"
+                      disabled={{this.loom.isBusy}}
+                      {{on "click" (fn this.switchOptional thread item)}}
+                    ><i class="fa-solid fa-power-off"></i>
+                      {{if item.on "Switch off" "Switch on"}}</button>
+                  {{else}}
+                    <span class="text-muted">Update this Thread's framework to
+                      switch
+                      {{item.label}}.</span>
+                  {{/if}}
+                </div>
+              {{/each}}
+              <div class="mb-3"></div>
 
               {{#if thread.domains.length}}
                 <table class="table table-sm align-middle mb-2">
