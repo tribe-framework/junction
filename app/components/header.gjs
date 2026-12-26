@@ -257,6 +257,14 @@ export default class HeaderComponent extends Component {
                         class="fa-solid fa-layer-group"
                       ></i>
                       Dist Uploads</LinkTo></li>
+                  <li><LinkTo class="dropdown-item" @route="applications"><i
+                        class="fa-solid fa-code"
+                      ></i>
+                      Applications</LinkTo></li>
+                  <li><LinkTo class="dropdown-item" @route="git"><i
+                        class="fa-solid fa-code-branch"
+                      ></i>
+                      Git</LinkTo></li>
                   <li><LinkTo class="dropdown-item" @route="files"><i
                         class="fa-solid fa-magnifying-glass"
                       ></i>

@@ -14,4 +14,7 @@ Router.map(function () {
   this.route('docs');
   this.route('dist');
   this.route('threads');
+  this.route('applications');
+  this.route('code', { path: '/code/:workspace' });
+  this.route('git');
 });
