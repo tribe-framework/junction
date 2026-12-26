@@ -95,10 +95,13 @@ export default class ApplicationsControlsComponent extends Component {
     </div>
     {{#if this.isServed}}
       {{#unless this.applications.status.serve_url}}
-        <div class="small text-warning mt-1">Run
+        <div class="small text-warning mt-1">Set
+          <code>SERVE_PORT</code>
+          in
+          <code>.env</code>
+          and run
           <code>docker compose up -d</code>
-          on the host once more to open
-          <code>SERVE_PORT</code>.</div>
+          on the host to open the dev server.</div>
       {{else if this.needsServeDomain}}
         <div class="small text-warning mt-1">The dev server is only on
           {{this.applications.status.serve_url}}. Set
