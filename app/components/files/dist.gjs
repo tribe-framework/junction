@@ -13,7 +13,7 @@ export default class FilesDistComponent extends Component {
 
   // ── Target ───────────────────────────────────────────────────────────────
   // 'dist' → uploads/sites/dist   |   'dist-php' → uploads/sites/dist-php
-  @tracked target = 'dist';
+  @tracked target = this.sites[0]?.target;
 
   // ── UI state ─────────────────────────────────────────────────────────────
   @tracked isDragging = false;
@@ -25,6 +25,25 @@ export default class FilesDistComponent extends Component {
   @tracked isLoadingVersions = false;
   @tracked isReverting = false;
 
+  get sites() {
+    return [
+      { target: 'dist', url: ENV.DIST_URL },
+      { target: 'dist-php', url: ENV.DIST_PHP_URL },
+    ]
+      .filter(({ url }) => url?.trim())
+      .map(({ target, url }) => ({
+        target,
+        domain: url
+          .trim()
+          .replace(/^https?:\/\//i, '')
+          .replace(/\/+$/, ''),
+      }));
+  }
+
+  get domain() {
+    return this.sites.find((site) => site.target === this.target)?.domain;
+  }
+
   get apiBase() {
     return ENV.TribeENV.API_URL + '/uploads.php';
   }
@@ -33,7 +52,7 @@ export default class FilesDistComponent extends Component {
 
   constructor(owner, args) {
     super(owner, args);
-    this.loadVersions();
+    if (this.target) this.loadVersions();
   }
 
   // ── Target switcher ──────────────────────────────────────────────────────
@@ -334,7 +353,7 @@ export default class FilesDistComponent extends Component {
 
   @action
   async revertToVersion(timestamp) {
-    if (!confirm(`Revert live ${this.target} to version ${timestamp}?`)) return;
+    if (!confirm(`Revert live ${this.domain} to version ${timestamp}?`)) return;
 
     this.isReverting = true;
     this.errorMessage = null;
@@ -405,6 +424,7 @@ export default class FilesDistComponent extends Component {
     return { files, paths };
   }
   <template>
+    {{#if this.sites.length}}
     <div class="row mt-3 row-cols-1 g-3 mx-0">
       <div class="card px-0 mx-0 border-0">
         <div class="card-body p-0">
@@ -432,32 +452,20 @@ export default class FilesDistComponent extends Component {
             role="group"
             aria-label="Deployment target"
           >
-            <button
-              type="button"
-              class="btn btn-sm
-                {{if
-                  (eq this.target 'dist')
-                  'btn-primary'
-                  'btn-outline-primary'
-                }}"
-              {{on "click" (fn this.setTarget "dist")}}
-            >
-              <i class="fa-brands fa-html5"></i>&nbsp;dist
-              <span class="opacity-50 ms-1 small">/uploads/sites/dist</span>
-            </button>
-            <button
-              type="button"
-              class="btn btn-sm
-                {{if
-                  (eq this.target 'dist-php')
-                  'btn-primary'
-                  'btn-outline-primary'
-                }}"
-              {{on "click" (fn this.setTarget "dist-php")}}
-            >
-              <i class="fa-brands fa-php"></i>&nbsp;dist-php
-              <span class="opacity-50 ms-1 small">/uploads/sites/dist-php</span>
-            </button>
+            {{#each this.sites as |site|}}
+              <button
+                type="button"
+                class="btn btn-sm
+                  {{if
+                    (eq this.target site.target)
+                    'btn-primary'
+                    'btn-outline-primary'
+                  }}"
+                {{on "click" (fn this.setTarget site.target)}}
+              >
+                <i class="fa-solid fa-globe"></i>&nbsp;{{site.domain}}
+              </button>
+            {{/each}}
           </div>
 
           {{! ── Drop zone ── }}
@@ -468,7 +476,7 @@ export default class FilesDistComponent extends Component {
               style="border: 2px dashed #eee;"
             >
               <i class="fa-solid fa-rocket fa-spin"></i>&nbsp;Deploying to
-              <strong>{{this.target}}</strong>… ({{this.uploadProgress}}%)
+              <strong>{{this.domain}}</strong>… ({{this.uploadProgress}}%)
               <div
                 class="progress mt-3"
                 role="progressbar"
@@ -491,7 +499,7 @@ export default class FilesDistComponent extends Component {
               <div class="text-success mb-2">
                 <i class="fa-solid fa-circle-check"></i>&nbsp;Deployed
                 successfully to
-                <strong>{{this.target}}</strong>
+                <strong>{{this.domain}}</strong>
               </div>
               <button
                 type="button"
@@ -542,7 +550,7 @@ export default class FilesDistComponent extends Component {
                   <i
                     class="fa-solid fa-wand-magic-sparkles fa-spin"
                   ></i>&nbsp;Drop to deploy to
-                  <strong>{{this.target}}</strong>
+                  <strong>{{this.domain}}</strong>
                 </div>
               {{else}}
                 <div class="fs-4 mb-3">
@@ -572,7 +580,7 @@ export default class FilesDistComponent extends Component {
                 </div>
                 <div class="fs-6 text-muted mt-3">
                   Deploying to
-                  <strong class="text-body">{{this.target}}</strong>
+                  <strong class="text-body">{{this.domain}}</strong>
                   — the current live folder is backed up automatically
                 </div>
               {{/if}}
@@ -591,7 +599,7 @@ export default class FilesDistComponent extends Component {
             <span class="fs-6 fw-semibold">
               <i class="fa-solid fa-clock-rotate-left"></i>&nbsp;Previous
               versions of
-              <strong>{{this.target}}</strong>
+              <strong>{{this.domain}}</strong>
               (up to 7)
             </span>
             <button
@@ -634,5 +642,12 @@ export default class FilesDistComponent extends Component {
       {{/if}}
 
     </div>
+    {{else}}
+      <div class="text-muted text-center mt-3 p-5">
+        Set <code>DIST_URL</code> or <code>DIST_PHP_URL</code> in Tribe's
+        <code>.env</code> and run <code>docker compose up -d</code> to deploy a
+        site from here.
+      </div>
+    {{/if}}
   </template>
 }

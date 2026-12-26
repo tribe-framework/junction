@@ -154,7 +154,7 @@
     {
       "slug": "files/dist",
       "tracked_vars": [{ "target": "string" }, { "is-dragging": "bool" }, { "is-uploading": "bool" }, { "upload-progress": "int" }, { "deployed-ok": "bool" }, { "error-message": "string" }, { "versions": "array" }, { "is-loading-versions": "bool" }, { "is-reverting": "bool" }],
-      "getters": ["api-base"],
+      "getters": ["sites", "domain", "api-base"],
       "actions": ["set-target", "load-versions", "on-drag-over", "on-drag-leave", "on-drop", "trigger-select-zip", "trigger-select-folder", "on-zip-selected", "on-folder-selected", "revert-to-version", "reset", "upload-zip", "upload-folder", "_send-with-progress", "_collect-entries"],
       "functions": ["constructor", "_entry-to-file"],
       "services": ["colormodes"]
