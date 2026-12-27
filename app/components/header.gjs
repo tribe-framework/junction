@@ -269,6 +269,10 @@ export default class HeaderComponent extends Component {
                         class="fa-solid fa-magnifying-glass"
                       ></i>
                       Search</LinkTo></li>
+                  <li><LinkTo class="dropdown-item" @route="access"><i
+                        class="fa-solid fa-globe"
+                      ></i>
+                      Access</LinkTo></li>
                   {{#if this.loom.isLoom}}
                     <li><LinkTo class="dropdown-item" @route="threads"><i
                           class="fa-solid fa-network-wired"

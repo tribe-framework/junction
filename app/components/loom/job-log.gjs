@@ -11,8 +11,12 @@ const followTail = modifier((element, [log]) => {
 export default class LoomJobLogComponent extends Component {
   @service loom;
 
+  get source() {
+    return this.args.source ?? this.loom;
+  }
+
   get job() {
-    return this.loom.job;
+    return this.source.job;
   }
 
   get title() {
@@ -22,6 +26,9 @@ export default class LoomJobLogComponent extends Component {
       stop: 'Stopping',
       restart: 'Restarting',
       vhost: 'Installing domains for',
+      centrifugo: 'Switching Centrifugo of',
+      cronicle: 'Switching Cronicle of',
+      access: 'Changing the addresses of',
     };
     return `${labels[this.job.kind] ?? this.job.kind} ${this.job.thread}`;
   }
@@ -46,8 +53,8 @@ export default class LoomJobLogComponent extends Component {
             type="button"
             class="btn-close"
             aria-label="Close"
-            disabled={{this.loom.isBusy}}
-            {{on "click" this.loom.closeJob}}
+            disabled={{this.source.isBusy}}
+            {{on "click" this.source.closeJob}}
           ></button>
         </div>
         {{#if this.job.error}}

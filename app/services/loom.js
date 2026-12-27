@@ -64,7 +64,7 @@ export default class LoomService extends Service {
         }
       } else {
         this.loaded = null;
-        this.errorMessage = data.error_message ?? 'Could not load Threads.';
+        this.errorMessage = data.error_message ?? 'Tribe sent an invalid response.';
       }
     } catch {
       this.loaded = null;

@@ -17,4 +17,5 @@ Router.map(function () {
   this.route('applications');
   this.route('code', { path: '/code/:workspace' });
   this.route('git');
+  this.route('access');
 });
