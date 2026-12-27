@@ -21,6 +21,7 @@
   $ember-power-select-dropdown-contiguous-border: 1px solid #ccc
 );
 @import url("https://use.typekit.net/irr0nqg.css");
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;1,300&display=swap");
 
 $font-family-sans-serif: "Museo Sans", sans-serif !default;
 $display-font-family: "Museo Sans Display", sans-serif !default;
@@ -345,4 +346,75 @@ table tbody th {
 
 .ember-power-select-dropdown {
   z-index: 1100 !important; /* Higher than Bootstrap's modal z-index */
+}
+
+.code-editor {
+  --bs-body-color: #f8f8f2;
+  --bs-body-bg: #272822;
+  --bs-border-color: #3b3a32;
+  color: var(--bs-body-color);
+  background-color: var(--bs-body-bg);
+
+  &,
+  .btn,
+  .form-control {
+    font-family: "IBM Plex Mono", monospace;
+    font-weight: 300;
+  }
+
+  .btn {
+    --bs-btn-color: #f8f8f2;
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-disabled-color: #75715e;
+  }
+
+  .btn:hover {
+    background-color: #3e3d32;
+  }
+
+  .code-icon {
+    --bs-btn-border-color: transparent;
+    padding: 0.15rem 0.45rem;
+  }
+
+  .code-on,
+  .code-selected {
+    color: #e6db74;
+    background-color: #49483e;
+  }
+
+  .form-control {
+    background-color: transparent;
+    box-shadow: none;
+  }
+}
+
+.code-files,
+.code-bar {
+  background-color: #1e1f1c;
+}
+
+.code-files ul .btn,
+.code-files .form-control,
+.code-tab .btn {
+  font-size: var(--code-font-size);
+}
+
+.code-tab {
+  border-bottom: 2px solid transparent;
+}
+
+.code-tab-active {
+  background-color: #272822;
+  border-bottom-color: #f92672;
+}
+
+.code-files .code-match {
+  color: #cfcfc2;
+  padding-left: 1.4rem;
+}
+
+.code-line {
+  color: #ae81ff;
 }

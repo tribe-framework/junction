@@ -12,7 +12,7 @@ const CodeTree = <template>
         <button
           type="button"
           class="btn btn-sm w-100 border-0 text-start text-truncate py-0
-            {{if (eq node.path @selected) 'btn-primary'}}"
+            {{if (eq node.path @selected) 'code-selected'}}"
           style={{indent @depth}}
           title={{node.path}}
           {{on "click" (fn @onSelect node)}}

@@ -2,6 +2,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
+import { htmlSafe } from '@ember/template';
 import { on } from '@ember/modifier';
 import { fn } from '@ember/helper';
 import { modifier } from 'ember-modifier';
@@ -10,12 +11,21 @@ import { TrackedMap, TrackedSet } from 'tracked-built-ins';
 import eq from 'ember-truth-helpers/helpers/eq';
 import not from 'ember-truth-helpers/helpers/not';
 import Tree from './tree.gjs';
+import Results from './results.gjs';
 import Controls from '../applications/controls.gjs';
 import Log from '../applications/log.gjs';
 import CodeMirror, {
   loadCodeMirror,
   loadLanguage,
 } from '../../utils/code-mirror.js';
+
+const FONT_SIZE_KEY = 'junction_code_font_size';
+const WRAP_KEY = 'junction_code_wrap';
+const MIN_FONT_SIZE = 10;
+const MAX_FONT_SIZE = 28;
+
+const clampFontSize = (size) =>
+  Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, size));
 
 function buildTree(files) {
   const root = { children: [] };
@@ -44,7 +54,6 @@ function buildTree(files) {
 
 export default class CodeEditorComponent extends Component {
   @service code;
-  @service colormodes;
   @service applications;
 
   @tracked files = null;
@@ -52,6 +61,16 @@ export default class CodeEditorComponent extends Component {
   @tracked active = null;
   @tracked errorMessage = null;
   @tracked isSaving = false;
+  @tracked fontSize = clampFontSize(
+    Number(localStorage.getItem(FONT_SIZE_KEY)) || 14,
+  );
+  @tracked wrap = localStorage.getItem(WRAP_KEY) === 'true';
+  @tracked isFullscreen = false;
+  @tracked query = '';
+  @tracked results = null;
+  @tracked isTruncated = false;
+  minFontSize = MIN_FONT_SIZE;
+  maxFontSize = MAX_FONT_SIZE;
   tabs = new TrackedMap();
   expanded = new TrackedSet();
   editor = null;
@@ -60,15 +79,21 @@ export default class CodeEditorComponent extends Component {
   constructor(owner, args) {
     super(owner, args);
     this.warn = (event) => {
-      if (this.code.hasUnsaved) event.preventDefault();
+      if (this.tabs.size) event.preventDefault();
     };
     window.addEventListener('beforeunload', this.warn);
+    window.addEventListener('keydown', this.handleKey, true);
+    document.addEventListener('fullscreenchange', this.followFullscreen);
     this.load();
   }
 
   willDestroy() {
     super.willDestroy(...arguments);
     window.removeEventListener('beforeunload', this.warn);
+    window.removeEventListener('keydown', this.handleKey, true);
+    document.removeEventListener('fullscreenchange', this.followFullscreen);
+    navigator.keyboard?.unlock?.();
+    clearTimeout(this.searchTimer);
     this.code.hasUnsaved = false;
   }
 
@@ -118,6 +143,42 @@ export default class CodeEditorComponent extends Component {
       : null;
   }
 
+  get isSearched() {
+    return this.results !== null;
+  }
+
+  get fontStyle() {
+    return htmlSafe(
+      `--code-font-size:${this.fontSize}px; height:calc(100vh - 80px); min-height:520px`,
+    );
+  }
+
+  handleKey = (event) => {
+    const { code, key, altKey, shiftKey } = event;
+    const mod = event.ctrlKey || event.metaKey;
+    if (shiftKey || event.getModifierState('AltGraph')) return;
+    const isSave = mod && !altKey && key.toLowerCase() === 's';
+    const isClose =
+      this.active !== null &&
+      ((mod && !altKey && key.toLowerCase() === 'w') ||
+        (altKey && !mod && (code === 'KeyW' || key === 'F4')));
+    if (!isSave && !isClose) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.repeat) return;
+    if (isSave) this.save();
+    else this.close(this.active);
+  };
+
+  followFullscreen = () => {
+    this.isFullscreen = document.fullscreenElement === this.root;
+    if (!this.isFullscreen) navigator.keyboard?.unlock?.();
+  };
+
+  holdRoot = modifier((element) => {
+    this.root = element;
+  });
+
   isExpanded = (path) => this.expanded.has(path);
 
   mount = modifier((element) => {
@@ -126,9 +187,8 @@ export default class CodeEditorComponent extends Component {
     this.ready = loadCodeMirror().then((library) => {
       if (isGone) return;
       editor = new CodeMirror(library, element, {
-        dark: this.colormodes.mode === 'dark',
+        wrap: this.wrap,
         onChange: (path) => this.setDirty(path, true),
-        onSave: () => this.save(),
       });
       this.editor = editor;
     });
@@ -138,8 +198,8 @@ export default class CodeEditorComponent extends Component {
     };
   });
 
-  followMode = modifier((element, [mode]) => {
-    this.editor?.setDark(mode === 'dark');
+  followSettings = modifier((element, [wrap, fontSize]) => {
+    if (fontSize) this.editor?.setWrap(wrap);
   });
 
   setDirty(path, dirty) {
@@ -162,7 +222,7 @@ export default class CodeEditorComponent extends Component {
     return false;
   }
 
-  query(path) {
+  urlFor(path) {
     return `code.php?workspace=${encodeURIComponent(this.args.workspace)}${path === undefined ? '' : `&path=${encodeURIComponent(path)}`}`;
   }
 
@@ -176,12 +236,90 @@ export default class CodeEditorComponent extends Component {
   @action
   async load() {
     this.errorMessage = null;
-    this.report(await this.code.request(this.query()));
+    this.report(await this.code.request(this.urlFor()));
   }
 
   @action
   dismissError() {
     this.errorMessage = null;
+  }
+
+  @action
+  resizeFont(step) {
+    this.fontSize = clampFontSize(this.fontSize + step);
+    localStorage.setItem(FONT_SIZE_KEY, this.fontSize);
+  }
+
+  @action
+  toggleWrap() {
+    this.wrap = !this.wrap;
+    localStorage.setItem(WRAP_KEY, this.wrap);
+  }
+
+  @action
+  findInFile() {
+    this.editor.toggleSearch();
+  }
+
+  @action
+  async toggleFullscreen() {
+    if (this.isFullscreen) {
+      await document.exitFullscreen();
+      return;
+    }
+    try {
+      await this.root.requestFullscreen();
+      await navigator.keyboard?.lock?.(['KeyW', 'F4', 'AltLeft', 'AltRight']);
+    } catch (error) {
+      if (!this.isFullscreen) this.errorMessage = error.message;
+    }
+  }
+
+  @action
+  updateQuery(event) {
+    this.query = event.target.value;
+    this.results = null;
+    clearTimeout(this.searchTimer);
+    if (this.query.trim().length > 1) {
+      this.searchTimer = setTimeout(this.searchFiles, 300);
+    }
+  }
+
+  @action
+  submitQuery(event) {
+    event.preventDefault();
+    clearTimeout(this.searchTimer);
+    if (this.query.trim()) this.searchFiles();
+  }
+
+  @action
+  clearQuery() {
+    clearTimeout(this.searchTimer);
+    this.query = '';
+    this.results = null;
+  }
+
+  @action
+  async searchFiles() {
+    const { query } = this;
+    const data = await this.code.request(
+      `${this.urlFor()}&search=${encodeURIComponent(query)}`,
+    );
+    if (this.isDestroying || query !== this.query) return;
+    if (!this.report(data)) return;
+    if (!data.results) {
+      this.errorMessage = 'Update Tribe to search in files.';
+      return;
+    }
+    this.results = data.results;
+    this.isTruncated = data.truncated;
+  }
+
+  @action
+  async openMatch(path, line) {
+    const { query } = this;
+    await this.open(path);
+    if (line && this.active === path) this.editor.goTo(line, query);
   }
 
   @action
@@ -196,7 +334,7 @@ export default class CodeEditorComponent extends Component {
   async open(path) {
     this.errorMessage = null;
     if (!this.tabs.has(path)) {
-      const data = await this.code.request(this.query(path));
+      const data = await this.code.request(this.urlFor(path));
       if (!this.report(data)) return;
       if (!data.editable) {
         this.errorMessage = `${path} is not a text file, or it is larger than 2 MB.`;
@@ -241,7 +379,8 @@ export default class CodeEditorComponent extends Component {
 
   @action
   async save() {
-    if (this.activeTab?.dirty) await this.saveFile(this.active);
+    if (this.activeTab?.dirty && !this.isSaving)
+      await this.saveFile(this.active);
   }
 
   @action
@@ -339,8 +478,9 @@ export default class CodeEditorComponent extends Component {
 
   <template>
     <div
-      class="d-flex flex-column pb-2"
-      style="height:calc(100vh - 80px); min-height:520px"
+      class="d-flex flex-column pb-2 bg-body"
+      style={{this.fontStyle}}
+      {{this.holdRoot}}
     >
       <div
         class="d-flex align-items-start justify-content-between flex-wrap gap-2 py-2"
@@ -394,50 +534,94 @@ export default class CodeEditorComponent extends Component {
       {{/if}}
 
       <div
-        class="d-flex flex-column flex-md-row flex-grow-1 border overflow-hidden"
+        class="code-editor d-flex flex-column flex-md-row flex-grow-1 border overflow-hidden"
+        data-bs-theme="dark"
         style="min-height:0"
       >
         <div
-          class="d-flex flex-column border-end border-bottom"
-          style="flex:0 1 280px; min-height:0"
+          class="code-files d-flex flex-column border-end border-bottom"
+          style="flex:0 1 280px; min-width:0; min-height:0"
         >
-          <div class="d-flex flex-wrap gap-1 p-1 border-bottom">
+          <div class="d-flex gap-1 p-1 border-bottom">
             <button
               type="button"
-              class="btn btn-sm btn-outline-secondary py-0"
+              class="btn btn-sm code-icon"
+              title="New file"
+              aria-label="New file"
               {{on "click" (fn this.create "file")}}
-            >New file</button>
+            ><i class="fa-solid fa-file-circle-plus"></i></button>
             <button
               type="button"
-              class="btn btn-sm btn-outline-secondary py-0"
+              class="btn btn-sm code-icon"
+              title="New folder"
+              aria-label="New folder"
               {{on "click" (fn this.create "dir")}}
-            >New folder</button>
+            ><i class="fa-solid fa-folder-plus"></i></button>
             <button
               type="button"
-              class="btn btn-sm btn-outline-secondary py-0"
+              class="btn btn-sm code-icon"
+              title="Rename"
+              aria-label="Rename"
               disabled={{not this.selected}}
               {{on "click" this.rename}}
-            >Rename</button>
+            ><i class="fa-solid fa-pen"></i></button>
             <button
               type="button"
-              class="btn btn-sm btn-outline-danger py-0"
+              class="btn btn-sm code-icon"
+              title="Delete"
+              aria-label="Delete"
               disabled={{not this.selected}}
               {{on "click" this.remove}}
-            >Delete</button>
+            ><i class="fa-solid fa-trash"></i></button>
             <button
               type="button"
-              class="btn btn-sm btn-outline-secondary py-0"
+              class="btn btn-sm code-icon"
+              title="Refresh"
+              aria-label="Refresh"
               {{on "click" this.load}}
-            >Refresh</button>
+            ><i class="fa-solid fa-arrows-rotate"></i></button>
           </div>
-          <div class="flex-grow-1 overflow-auto py-1">
-            <Tree
-              @nodes={{this.tree}}
-              @depth={{0}}
-              @selected={{this.selected}}
-              @isExpanded={{this.isExpanded}}
-              @onSelect={{this.select}}
+          <form
+            class="d-flex border-bottom"
+            role="search"
+            {{on "submit" this.submitQuery}}
+          >
+            <input
+              type="text"
+              class="form-control form-control-sm border-0"
+              placeholder="Search in files"
+              aria-label="Search in files"
+              spellcheck="false"
+              value={{this.query}}
+              {{on "input" this.updateQuery}}
             />
+            {{#if this.query}}
+              <button
+                type="button"
+                class="btn btn-sm code-icon"
+                title="Clear search"
+                aria-label="Clear search"
+                {{on "click" this.clearQuery}}
+              ><i class="fa-solid fa-xmark"></i></button>
+            {{/if}}
+          </form>
+          <div class="flex-grow-1 overflow-auto py-1">
+            {{#if this.isSearched}}
+              <Results
+                @results={{this.results}}
+                @isTruncated={{this.isTruncated}}
+                @selected={{this.selected}}
+                @onOpen={{this.openMatch}}
+              />
+            {{else}}
+              <Tree
+                @nodes={{this.tree}}
+                @depth={{0}}
+                @selected={{this.selected}}
+                @isExpanded={{this.isExpanded}}
+                @onSelect={{this.select}}
+              />
+            {{/if}}
           </div>
         </div>
 
@@ -445,31 +629,70 @@ export default class CodeEditorComponent extends Component {
           class="d-flex flex-column flex-grow-1"
           style="flex-basis:0; min-width:0; min-height:0"
         >
-          <div
-            class="d-flex flex-nowrap flex-shrink-0 overflow-x-auto border-bottom"
-          >
-            {{#each this.openTabs key="path" as |tab|}}
-              <div
-                class="btn-group flex-shrink-0
-                  {{if
-                    (eq tab.path this.active)
-                    'border-bottom border-2 border-primary'
-                  }}"
-              >
-                <button
-                  type="button"
-                  class="btn btn-sm border-0"
-                  title={{tab.path}}
-                  {{on "click" (fn this.open tab.path)}}
-                >{{if tab.dirty "● "}}{{tab.path}}</button>
-                <button
-                  type="button"
-                  class="btn btn-sm border-0 ps-0"
-                  aria-label="Close {{tab.path}}"
-                  {{on "click" (fn this.close tab.path)}}
-                >×</button>
-              </div>
-            {{/each}}
+          <div class="code-bar d-flex flex-shrink-0 border-bottom">
+            <div class="d-flex flex-nowrap flex-grow-1 overflow-x-auto">
+              {{#each this.openTabs key="path" as |tab|}}
+                <div
+                  class="code-tab btn-group flex-shrink-0
+                    {{if (eq tab.path this.active) 'code-tab-active'}}"
+                >
+                  <button
+                    type="button"
+                    class="btn btn-sm border-0"
+                    title={{tab.path}}
+                    {{on "click" (fn this.open tab.path)}}
+                  >{{if tab.dirty "● "}}{{tab.path}}</button>
+                  <button
+                    type="button"
+                    class="btn btn-sm border-0 ps-0"
+                    aria-label="Close {{tab.path}}"
+                    {{on "click" (fn this.close tab.path)}}
+                  >×</button>
+                </div>
+              {{/each}}
+            </div>
+            <div class="d-flex flex-shrink-0 gap-1 p-1">
+              <button
+                type="button"
+                class="btn btn-sm code-icon"
+                title="Find in this file"
+                aria-label="Find in this file"
+                disabled={{not this.active}}
+                {{on "click" this.findInFile}}
+              ><i class="fa-solid fa-magnifying-glass"></i></button>
+              <button
+                type="button"
+                class="btn btn-sm code-icon {{if this.wrap 'code-on'}}"
+                title="Word wrap"
+                aria-label="Word wrap"
+                aria-pressed="{{this.wrap}}"
+                {{on "click" this.toggleWrap}}
+              ><i class="fa-solid fa-arrow-turn-down"></i></button>
+              <button
+                type="button"
+                class="btn btn-sm code-icon"
+                title="Smaller font"
+                aria-label="Smaller font"
+                disabled={{eq this.fontSize this.minFontSize}}
+                {{on "click" (fn this.resizeFont -1)}}
+              ><i class="fa-solid fa-minus"></i></button>
+              <button
+                type="button"
+                class="btn btn-sm code-icon"
+                title="Larger font"
+                aria-label="Larger font"
+                disabled={{eq this.fontSize this.maxFontSize}}
+                {{on "click" (fn this.resizeFont 1)}}
+              ><i class="fa-solid fa-plus"></i></button>
+              <button
+                type="button"
+                class="btn btn-sm code-icon {{if this.isFullscreen 'code-on'}}"
+                title="Full screen"
+                aria-label="Full screen"
+                aria-pressed="{{this.isFullscreen}}"
+                {{on "click" this.toggleFullscreen}}
+              ><i class="fa-solid fa-expand"></i></button>
+            </div>
           </div>
           <div
             class="flex-grow-1 position-relative overflow-hidden"
@@ -478,7 +701,7 @@ export default class CodeEditorComponent extends Component {
             <div
               class="h-100 {{unless this.active 'invisible'}}"
               {{this.mount}}
-              {{this.followMode this.colormodes.mode}}
+              {{this.followSettings this.wrap this.fontSize}}
             ></div>
             {{#unless this.active}}
               <div
