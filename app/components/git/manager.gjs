@@ -118,6 +118,12 @@ export default class GitManagerComponent extends Component {
 
   @action
   async setup() {
+    if (
+      !confirm(
+        'Start a new git history for this installation? An existing .git folder in the Tribe folder is deleted with its history and remotes. This cannot be undone. The files themselves do not change.',
+      )
+    )
+      return;
     this.apply(
       await this.work(() => this.code.request('git.php', { action: 'setup' })),
     );
@@ -438,13 +444,14 @@ export default class GitManagerComponent extends Component {
             <p>Tribe can host a git repository of this whole installation. You
               push to it from your computer, and Sync exchanges the changes with
               the live files.</p>
-            <p class="small text-muted">An existing local git history is kept.
-              If there is none, the first commit holds every file except those
-              in
+            <p class="small text-muted">The history starts today. The first
+              commit holds every file except those in
               <code>.gitignore</code>, such as
               <code>.env</code>
               and
-              <code>uploads</code>.</p>
+              <code>uploads</code>. If the Tribe folder already has a
+              <code>.git</code>
+              folder, it is deleted with its history and remotes.</p>
             <button
               type="button"
               class="btn btn-primary"
