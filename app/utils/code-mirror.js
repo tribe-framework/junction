@@ -1,3 +1,5 @@
+import createTheme, { detectIndent } from './code-mirror-theme.js';
+
 const load = {
   gjs: async () => (await import('codemirror-lang-glimmer-js')).gjs(),
   gts: async () => (await import('codemirror-lang-glimmer-js')).gts(),
@@ -35,160 +37,6 @@ export async function loadLanguage(path) {
   return Object.hasOwn(LANGUAGES, extension) ? LANGUAGES[extension]() : [];
 }
 
-const triangle = (points) => ({
-  content: '""',
-  display: 'inline-block',
-  width: 'calc(var(--code-font-size) * 0.95)',
-  height: 'calc(var(--code-font-size) * 0.95)',
-  backgroundColor: 'currentColor',
-  clipPath: `polygon(${points})`,
-});
-
-const MONOKAI = {
-  '&': {
-    height: '100%',
-    fontSize: 'var(--code-font-size)',
-    color: '#f8f8f2',
-    backgroundColor: '#272822',
-  },
-  '&.cm-focused': { outline: 'none' },
-  '.cm-scroller': {
-    overflow: 'auto',
-    fontFamily: '"IBM Plex Mono", monospace',
-    fontWeight: '300',
-  },
-  '.cm-content': { caretColor: '#f8f8f0' },
-  '.cm-cursor, .cm-dropCursor': { borderLeftColor: '#f8f8f0' },
-  '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground':
-    { backgroundColor: '#49483e' },
-  '.cm-activeLine': { backgroundColor: '#ffffff12' },
-  '.cm-gutters': {
-    color: '#90908a',
-    backgroundColor: '#272822',
-    border: 'none',
-  },
-  '.cm-activeLineGutter': { color: '#f8f8f2', backgroundColor: '#3e3d32' },
-  '.cm-foldGutter .cm-gutterElement': { padding: '0 4px', cursor: 'pointer' },
-  '.cm-foldGutter .cm-gutterElement:hover': { color: '#f8f8f2' },
-  '.cm-foldGutter span': { fontSize: '0' },
-  '.cm-foldGutter span[title="Fold line"]::before': triangle(
-    '0 15%, 100% 15%, 50% 90%',
-  ),
-  '.cm-foldGutter span[title="Unfold line"]::before': {
-    ...triangle('15% 0, 90% 50%, 15% 100%'),
-    color: '#e6db74',
-  },
-  '.cm-foldPlaceholder': {
-    color: '#272822',
-    backgroundColor: '#e6db74',
-    border: 'none',
-    padding: '0 6px',
-  },
-  '&.cm-focused .cm-matchingBracket': {
-    color: 'inherit',
-    backgroundColor: '#49483e',
-    outline: '1px solid #90908a',
-  },
-  '&.cm-focused .cm-nonmatchingBracket': {
-    color: '#f8f8f0',
-    backgroundColor: '#f92672',
-  },
-  '.cm-selectionMatch': { backgroundColor: '#e6db7433' },
-  '.cm-searchMatch': {
-    backgroundColor: 'transparent',
-    outline: '1px solid #e6db74',
-  },
-  '.cm-searchMatch-selected': { backgroundColor: '#e6db7466' },
-  '.cm-panels': { color: '#f8f8f2', backgroundColor: '#1e1f1c' },
-  '.cm-panels.cm-panels-top': { borderBottom: '1px solid #3b3a32' },
-  '.cm-panel.cm-search': { padding: '6px 28px 6px 8px' },
-  '.cm-panel.cm-search [name=close]': {
-    color: '#f8f8f2',
-    fontSize: '20px',
-    right: '8px',
-  },
-  '.cm-textfield': {
-    color: '#f8f8f2',
-    backgroundColor: '#272822',
-    border: '1px solid #75715e',
-  },
-  '.cm-button': {
-    color: '#f8f8f2',
-    backgroundImage: 'none',
-    backgroundColor: '#3e3d32',
-    border: '1px solid #75715e',
-  },
-  '.cm-tooltip': {
-    color: '#f8f8f2',
-    backgroundColor: '#1e1f1c',
-    border: '1px solid #3b3a32',
-  },
-  '.cm-tooltip-autocomplete > ul > li[aria-selected]': {
-    color: '#f8f8f2',
-    backgroundColor: '#49483e',
-  },
-};
-
-const monokaiStyles = (tags) => [
-  { tag: tags.comment, color: '#75715e' },
-  {
-    tag: [tags.string, tags.special(tags.string), tags.regexp],
-    color: '#e6db74',
-  },
-  {
-    tag: [
-      tags.number,
-      tags.bool,
-      tags.null,
-      tags.atom,
-      tags.escape,
-      tags.unit,
-      tags.color,
-      tags.constant(tags.name),
-    ],
-    color: '#ae81ff',
-  },
-  {
-    tag: [
-      tags.keyword,
-      tags.operator,
-      tags.tagName,
-      tags.heading,
-      tags.processingInstruction,
-    ],
-    color: '#f92672',
-  },
-  {
-    tag: [tags.definitionKeyword, tags.typeName],
-    color: '#66d9ef',
-    fontStyle: 'italic',
-  },
-  {
-    tag: [
-      tags.function(tags.variableName),
-      tags.function(tags.propertyName),
-      tags.standard(tags.name),
-      tags.link,
-      tags.url,
-    ],
-    color: '#66d9ef',
-  },
-  {
-    tag: [
-      tags.className,
-      tags.attributeName,
-      tags.function(tags.definition(tags.variableName)),
-      tags.function(tags.definition(tags.propertyName)),
-    ],
-    color: '#a6e22e',
-  },
-  { tag: [tags.self, tags.labelName], color: '#fd971f' },
-  { tag: tags.emphasis, fontStyle: 'italic' },
-  { tag: tags.strong, color: '#fd971f' },
-  { tag: tags.strikethrough, textDecoration: 'line-through' },
-  { tag: tags.invalid, color: '#f8f8f0', backgroundColor: '#f92672' },
-];
-
 export async function loadCodeMirror() {
   const modules = await Promise.all([
     import('codemirror'),
@@ -210,12 +58,7 @@ export default class CodeMirror {
     this.library = library;
     this.wrapping = new library.Compartment();
     this.wrap = wrap;
-    this.theme = [
-      library.EditorView.theme(MONOKAI, { dark: true }),
-      library.syntaxHighlighting(
-        library.HighlightStyle.define(monokaiStyles(library.tags)),
-      ),
-    ];
+    this.theme = createTheme(library);
     this.onChange = onChange;
     this.view = new library.EditorView({ parent });
   }
@@ -225,6 +68,7 @@ export default class CodeMirror {
       EditorState,
       EditorView,
       basicSetup,
+      indentUnit,
       indentWithTab,
       keymap,
       search,
@@ -235,6 +79,7 @@ export default class CodeMirror {
         basicSetup,
         keymap.of([indentWithTab]),
         search({ top: true }),
+        indentUnit.of(detectIndent(content)),
         language,
         this.theme,
         this.wrapping.of(this.wrap ? EditorView.lineWrapping : []),

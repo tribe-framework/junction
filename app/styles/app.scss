@@ -21,7 +21,6 @@
   $ember-power-select-dropdown-contiguous-border: 1px solid #ccc
 );
 @import url("https://use.typekit.net/irr0nqg.css");
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;1,300&display=swap");
 
 $font-family-sans-serif: "Museo Sans", sans-serif !default;
 $display-font-family: "Museo Sans Display", sans-serif !default;
@@ -349,28 +348,28 @@ table tbody th {
 }
 
 .code-editor {
-  --bs-body-color: #f8f8f2;
-  --bs-body-bg: #272822;
-  --bs-border-color: #3b3a32;
+  --bs-body-color: #d8dee9;
+  --bs-body-bg: #303841;
+  --bs-border-color: #1f242a;
+  --code-dot: 1px;
   color: var(--bs-body-color);
   background-color: var(--bs-body-bg);
 
   &,
   .btn,
   .form-control {
-    font-family: "IBM Plex Mono", monospace;
-    font-weight: 300;
+    font-family: Menlo, "DejaVu Sans Mono", Consolas, monospace;
   }
 
   .btn {
-    --bs-btn-color: #f8f8f2;
+    --bs-btn-color: #d8dee9;
     --bs-btn-hover-color: #ffffff;
     --bs-btn-active-color: #ffffff;
-    --bs-btn-disabled-color: #75715e;
+    --bs-btn-disabled-color: #848b95;
   }
 
   .btn:hover {
-    background-color: #3e3d32;
+    background-color: #3b444e;
   }
 
   .code-icon {
@@ -380,8 +379,8 @@ table tbody th {
 
   .code-on,
   .code-selected {
-    color: #e6db74;
-    background-color: #49483e;
+    color: #ffffff;
+    background-color: #4d5864;
   }
 
   .form-control {
@@ -390,9 +389,21 @@ table tbody th {
   }
 }
 
+@media (min-resolution: 2dppx) {
+  .code-editor {
+    --code-dot: 0.5px;
+  }
+}
+
+@media (hover: hover) {
+  .code-editor .cm-gutters:not(:hover) span[title="Fold line"]::before {
+    opacity: 0;
+  }
+}
+
 .code-files,
 .code-bar {
-  background-color: #1e1f1c;
+  background-color: #262c33;
 }
 
 .code-files ul .btn,
@@ -401,20 +412,19 @@ table tbody th {
   font-size: var(--code-font-size);
 }
 
-.code-tab {
-  border-bottom: 2px solid transparent;
+.code-tab:not(.code-tab-active) .btn {
+  --bs-btn-color: #a6acb9;
 }
 
 .code-tab-active {
-  background-color: #272822;
-  border-bottom-color: #f92672;
+  background-color: #303841;
 }
 
 .code-files .code-match {
-  color: #cfcfc2;
+  color: #a6acb9;
   padding-left: 1.4rem;
 }
 
 .code-line {
-  color: #ae81ff;
+  color: #f9ae58;
 }

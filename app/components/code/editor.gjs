@@ -62,7 +62,7 @@ export default class CodeEditorComponent extends Component {
   @tracked errorMessage = null;
   @tracked isSaving = false;
   @tracked fontSize = clampFontSize(
-    Number(localStorage.getItem(FONT_SIZE_KEY)) || 14,
+    Number(localStorage.getItem(FONT_SIZE_KEY)) || 15,
   );
   @tracked wrap = localStorage.getItem(WRAP_KEY) === 'true';
   @tracked isFullscreen = false;
