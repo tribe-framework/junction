@@ -7,17 +7,14 @@ import { fn } from '@ember/helper';
 import { LinkTo } from '@ember/routing';
 import XToggle from '../x-toggle.gjs';
 import Controls from './controls.gjs';
-import {
-  collectEntries,
-  entryToFile,
-  zipFiles,
-} from '../../utils/pack-folder.js';
+import Download from './download.gjs';
+import Dropzone from './dropzone.gjs';
 
 const NAME_RE = /^[a-z][a-z0-9-]{1,63}$/;
 
 const slug = (raw) =>
   raw
-    .replace(/\.zip$/i, '')
+    .replace(/( \(\d+\))?\.zip$/i, '')
     .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
@@ -26,8 +23,6 @@ const slug = (raw) =>
 export default class ApplicationsSlotComponent extends Component {
   @service applications;
 
-  @tracked isDragging = false;
-  @tracked isPacking = false;
   @tracked isReplacing = false;
   @tracked newName = '';
 
@@ -39,16 +34,8 @@ export default class ApplicationsSlotComponent extends Component {
     return !this.occupant || this.isReplacing;
   }
 
-  get isUploading() {
-    return this.isPacking || this.applications.uploadProgress !== null;
-  }
-
-  get isLocked() {
-    return this.isUploading || this.applications.isBusy;
-  }
-
   get canCreate() {
-    return NAME_RE.test(this.newName) && !this.isLocked;
+    return NAME_RE.test(this.newName) && !this.applications.isLocked;
   }
 
   get cannotCreate() {
@@ -69,6 +56,7 @@ export default class ApplicationsSlotComponent extends Component {
     );
   }
 
+  @action
   async send(file, suggestion) {
     const name = prompt('Folder name in applications/', slug(suggestion));
     if (name === null || !this.confirmReplace(name)) return;
@@ -79,19 +67,6 @@ export default class ApplicationsSlotComponent extends Component {
       this.occupant,
     );
     this.isReplacing = false;
-  }
-
-  async sendFolder(collect, suggestion) {
-    this.isPacking = true;
-    let file = null;
-    try {
-      const { files, paths } = await collect();
-      file = new File([await zipFiles(files, paths)], 'application.zip');
-    } catch {
-      this.applications.errorMessage = 'Could not pack the folder.';
-    }
-    this.isPacking = false;
-    if (file) await this.send(file, suggestion);
   }
 
   @action
@@ -132,65 +107,6 @@ export default class ApplicationsSlotComponent extends Component {
     this.isReplacing = false;
   }
 
-  @action
-  dragOver(event) {
-    event.preventDefault();
-    this.isDragging = true;
-  }
-
-  @action
-  dragLeave() {
-    this.isDragging = false;
-  }
-
-  @action
-  async drop(event) {
-    event.preventDefault();
-    this.isDragging = false;
-    if (this.isLocked) return;
-    const entries = [...(event.dataTransfer?.items ?? [])]
-      .filter((item) => item.kind === 'file')
-      .map((item) => item.webkitGetAsEntry())
-      .filter(Boolean);
-    if (entries.length !== 1) {
-      this.applications.errorMessage =
-        'Drop one application folder or one .zip file.';
-      return;
-    }
-    const [entry] = entries;
-    if (entry.isDirectory) {
-      await this.sendFolder(
-        () => collectEntries([entry], this.applications.skips),
-        entry.name,
-      );
-    } else {
-      await this.send(await entryToFile(entry), entry.name);
-    }
-  }
-
-  @action
-  async pickZip(event) {
-    const [file] = event.target.files;
-    event.target.value = '';
-    if (file) await this.send(file, file.name);
-  }
-
-  @action
-  async pickFolder(event) {
-    const files = [...event.target.files].filter(
-      (file) => !this.applications.skips(file.webkitRelativePath),
-    );
-    event.target.value = '';
-    if (!files.length) return;
-    await this.sendFolder(
-      async () => ({
-        files,
-        paths: files.map((file) => file.webkitRelativePath),
-      }),
-      files[0].webkitRelativePath.split('/')[0],
-    );
-  }
-
   <template>
     <div class="card h-100">
       <div
@@ -218,56 +134,7 @@ export default class ApplicationsSlotComponent extends Component {
 
       <div class="card-body">
         {{#if this.showsForm}}
-          {{#if this.isUploading}}
-            <div
-              class="text-center p-5 border border-2"
-              style="border-style:dashed !important"
-            >
-              {{#if this.isPacking}}
-                Packing the folder
-              {{else}}
-                Uploading ({{this.applications.uploadProgress}}%)
-              {{/if}}
-            </div>
-          {{else}}
-            <div
-              class="text-center p-4 border border-2
-                {{if this.isDragging 'border-primary text-primary'}}"
-              style="border-style:dashed !important"
-              {{on "dragover" this.dragOver}}
-              {{on "dragleave" this.dragLeave}}
-              {{on "drop" this.drop}}
-            >
-              <div class="fs-5 mb-3">Drop an ember-tribe folder or
-                <code>.zip</code>
-                here</div>
-              <label class="btn btn-sm btn-outline-secondary">
-                Select folder
-                <input
-                  type="file"
-                  class="d-none"
-                  webkitdirectory
-                  disabled={{this.isLocked}}
-                  {{on "change" this.pickFolder}}
-                />
-              </label>
-              <label class="btn btn-sm btn-outline-secondary">
-                Select zip file
-                <input
-                  type="file"
-                  class="d-none"
-                  accept=".zip"
-                  disabled={{this.isLocked}}
-                  {{on "change" this.pickZip}}
-                />
-              </label>
-              <div class="small text-muted mt-3"><code>node_modules</code>,
-                <code>dist</code>
-                and
-                <code>.git</code>
-                are not copied.</div>
-            </div>
-          {{/if}}
+          <Dropzone @label="an ember-tribe folder" @onFile={{this.send}} />
 
           <form class="mt-3" {{on "submit" this.create}}>
             <label class="form-label small" for="new-{{@site.target}}">Or create
@@ -298,7 +165,7 @@ export default class ApplicationsSlotComponent extends Component {
               <button
                 type="button"
                 class="btn btn-sm btn-outline-secondary mt-1 me-1"
-                disabled={{this.isLocked}}
+                disabled={{this.applications.isLocked}}
                 {{on "click" (fn this.useExisting name)}}
               >{{name}}</button>
             {{/each}}
@@ -320,6 +187,7 @@ export default class ApplicationsSlotComponent extends Component {
               @route="code"
               @model={{this.occupant}}
             >Edit code</LinkTo>
+            <Download @name={{this.occupant}} />
             <div><Controls @site={{@site}} /></div>
           </div>
 

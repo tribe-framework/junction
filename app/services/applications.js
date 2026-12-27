@@ -13,7 +13,9 @@ export default class ApplicationsService extends Service {
   @tracked status = null;
   @tracked errorMessage = null;
   @tracked isSending = false;
+  @tracked isPacking = false;
   @tracked uploadProgress = null;
+  @tracked downloading = null;
   @tracked stream = 'job';
   @tracked log = '';
   @tracked isLogOpen = false;
@@ -48,6 +50,14 @@ export default class ApplicationsService extends Service {
 
   get isBusy() {
     return this.isSending || this.job?.state === 'running';
+  }
+
+  get isUploading() {
+    return this.isPacking || this.uploadProgress !== null;
+  }
+
+  get isLocked() {
+    return this.isUploading || this.isBusy;
   }
 
   get logOwner() {
@@ -189,6 +199,29 @@ export default class ApplicationsService extends Service {
     this.uploadProgress = null;
     this.apply(data);
     this.schedule();
+  }
+
+  @action
+  async download(name) {
+    this.errorMessage = null;
+    this.downloading = name;
+    try {
+      const response = await fetch(
+        `${this.code.apiUrl}/applications.php?download=${name}`,
+      );
+      if (response.ok) {
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(await response.blob());
+        link.download = `${name}.zip`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+      } else {
+        this.errorMessage = (await response.json()).error_message;
+      }
+    } catch {
+      this.errorMessage = `Could not download ${name}.`;
+    }
+    this.downloading = null;
   }
 
   @action
