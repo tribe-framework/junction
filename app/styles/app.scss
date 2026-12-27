@@ -406,8 +406,12 @@ table tbody th {
   background-color: #293039;
 }
 
+.code-files ul,
 .code-files ul .btn,
-.code-files .form-control,
+.code-files .form-control {
+  font-size: 12px;
+}
+
 .code-tab .btn {
   font-size: var(--code-font-size);
 }
