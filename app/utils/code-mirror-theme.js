@@ -1,20 +1,22 @@
+import minimap from './code-mirror-minimap.js';
+
 const FONT = 'Menlo, "DejaVu Sans Mono", Consolas, monospace';
 
-const BASE = '#303841';
-const PANEL = '#262c33';
-const BORDER = '#1f242a';
-const HIGHLIGHT = '#4d5864';
-const GUIDE = '#49515a';
-const TEXT = '#d8dee9';
+const BASE = '#343e48';
+const PANEL = '#293039';
+const BORDER = '#21282f';
+const HIGHLIGHT = '#53616f';
+const GUIDE = '#4f5964';
+const TEXT = '#f4f6f9';
 const WHITE = '#ffffff';
-const GREY = '#a6acb9';
-const RED = '#ec5f66';
-const VERMILION = '#f97b58';
-const ORANGE = '#f9ae58';
-const GREEN = '#99c794';
-const TEAL = '#5fb4b4';
-const BLUE = '#6699cc';
-const PINK = '#c695c6';
+const GREY = '#b9bec9';
+const RED = '#f7777d';
+const VERMILION = '#ff9274';
+const ORANGE = '#ffbe74';
+const GREEN = '#addba9';
+const TEAL = '#6ecaca';
+const BLUE = '#79a8e1';
+const PINK = '#d4aad4';
 
 const QUOTED = new Set([
   'AttributeValue',
@@ -68,8 +70,8 @@ const RULES = {
   '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground':
     { backgroundColor: HIGHLIGHT },
   '.cm-activeLine': { backgroundColor: 'transparent' },
-  '.cm-gutters': { color: '#848b95', backgroundColor: BASE, border: 'none' },
-  '.cm-activeLineGutter': { color: '#bfc5d0', backgroundColor: HIGHLIGHT },
+  '.cm-gutters': { color: '#9299a3', backgroundColor: BASE, border: 'none' },
+  '.cm-activeLineGutter': { color: '#d5dae1', backgroundColor: HIGHLIGHT },
   '.cm-lineNumbers .cm-gutterElement': {
     minWidth: 'calc(0.77em + 2ch)',
     padding: '0 0 0 0.77em',
@@ -207,40 +209,47 @@ const styles = (tags) => [
   { tag: tags.invalid, color: WHITE, backgroundColor: RED },
 ];
 
+function eachToken(syntaxTree, state, start, end, emit) {
+  const visit = ({ name, from, to, node }) => {
+    const first = state.sliceDoc(from, from + 1);
+    if (QUOTED.has(name) && /["'`]/.test(first)) {
+      emit('teal', from, from + 1);
+      if (to - from > 1 && state.sliceDoc(to - 1, to) === first) {
+        emit('teal', to - 1, to);
+      }
+    } else if (name === 'ComponentName') {
+      emit('red', from, to);
+    } else if (name === 'Is') {
+      emit('grey', from, to);
+    } else if (name === 'SelfClosingEndTag') {
+      emit('text', from, from + 1);
+    } else if (name === 'AttributeName' && first === '@') {
+      emit('text', from, from + 1);
+    } else if (
+      name === 'TagName' &&
+      node.parent.parent?.parent?.name === 'Document' &&
+      state.sliceDoc(from, to) === 'template'
+    ) {
+      emit('teal', from, to);
+    }
+  };
+  syntaxTree(state).iterate({ from: start, to: end, enter: visit });
+}
+
 function tokens({ Decoration, ViewPlugin, syntaxTree }) {
-  const mark = (name) => Decoration.mark({ class: `code-${name}` });
-  const teal = mark('teal');
-  const red = mark('red');
-  const grey = mark('grey');
-  const text = mark('text');
+  const marks = Object.fromEntries(
+    ['teal', 'red', 'grey', 'text'].map((name) => [
+      name,
+      Decoration.mark({ class: `code-${name}` }),
+    ]),
+  );
 
   const build = ({ state, visibleRanges }) => {
     const ranges = [];
-    const visit = ({ name, from, to, node }) => {
-      const first = state.sliceDoc(from, from + 1);
-      if (QUOTED.has(name) && /["'`]/.test(first)) {
-        ranges.push(teal.range(from, from + 1));
-        if (to - from > 1 && state.sliceDoc(to - 1, to) === first) {
-          ranges.push(teal.range(to - 1, to));
-        }
-      } else if (name === 'ComponentName') {
-        ranges.push(red.range(from, to));
-      } else if (name === 'Is') {
-        ranges.push(grey.range(from, to));
-      } else if (name === 'SelfClosingEndTag') {
-        ranges.push(text.range(from, from + 1));
-      } else if (name === 'AttributeName' && first === '@') {
-        ranges.push(text.range(from, from + 1));
-      } else if (
-        name === 'TagName' &&
-        node.parent.parent?.parent?.name === 'Document' &&
-        state.sliceDoc(from, to) === 'template'
-      ) {
-        ranges.push(teal.range(from, to));
-      }
-    };
     for (const { from, to } of visibleRanges) {
-      syntaxTree(state).iterate({ from, to, enter: visit });
+      eachToken(syntaxTree, state, from, to, (name, start, end) =>
+        ranges.push(marks[name].range(start, end)),
+      );
     }
     return Decoration.set(ranges, true);
   };
@@ -338,12 +347,25 @@ export function detectIndent(content) {
 }
 
 export default function createTheme(library) {
-  const { EditorView, HighlightStyle, syntaxHighlighting, tags } = library;
+  const { EditorView, HighlightStyle, syntaxHighlighting, syntaxTree, tags } =
+    library;
+  const rules = styles(tags);
   return [
     EditorView.theme(RULES, { dark: true }),
-    syntaxHighlighting(HighlightStyle.define(styles(tags))),
+    syntaxHighlighting(HighlightStyle.define(rules)),
     tokens(library),
     guides(library),
     brackets(library),
+    minimap(library, {
+      rules,
+      eachToken: (...args) => eachToken(syntaxTree, ...args),
+      colors: {
+        teal: TEAL,
+        red: RED,
+        grey: GREY,
+        text: TEXT,
+        view: `${HIGHLIGHT}88`,
+      },
+    }),
   ];
 }

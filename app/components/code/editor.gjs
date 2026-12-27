@@ -66,6 +66,7 @@ export default class CodeEditorComponent extends Component {
   );
   @tracked wrap = localStorage.getItem(WRAP_KEY) === 'true';
   @tracked isFullscreen = false;
+  @tracked isExpandedPane = false;
   @tracked query = '';
   @tracked results = null;
   @tracked isTruncated = false;
@@ -179,6 +180,10 @@ export default class CodeEditorComponent extends Component {
     this.root = element;
   });
 
+  holdBar = modifier((element, [isExpanded]) => {
+    if (isExpanded) element.scrollIntoView({ block: 'start' });
+  });
+
   isExpanded = (path) => this.expanded.has(path);
 
   mount = modifier((element) => {
@@ -259,6 +264,11 @@ export default class CodeEditorComponent extends Component {
   @action
   findInFile() {
     this.editor.toggleSearch();
+  }
+
+  @action
+  togglePane() {
+    this.isExpandedPane = !this.isExpandedPane;
   }
 
   @action
@@ -478,7 +488,8 @@ export default class CodeEditorComponent extends Component {
 
   <template>
     <div
-      class="d-flex flex-column pb-2 bg-body"
+      class="code-root d-flex flex-column pb-2 bg-body
+        {{if this.isExpandedPane 'code-expanded'}}"
       style={{this.fontStyle}}
       {{this.holdRoot}}
     >
@@ -626,10 +637,13 @@ export default class CodeEditorComponent extends Component {
         </div>
 
         <div
-          class="d-flex flex-column flex-grow-1"
+          class="code-pane d-flex flex-column flex-grow-1"
           style="flex-basis:0; min-width:0; min-height:0"
         >
-          <div class="code-bar d-flex flex-shrink-0 border-bottom">
+          <div
+            {{this.holdBar this.isExpandedPane}}
+            class="code-bar d-flex flex-shrink-0 border-bottom"
+          >
             <div class="d-flex flex-nowrap flex-grow-1 overflow-x-auto">
               {{#each this.openTabs key="path" as |tab|}}
                 <div
@@ -684,6 +698,15 @@ export default class CodeEditorComponent extends Component {
                 disabled={{eq this.fontSize this.maxFontSize}}
                 {{on "click" (fn this.resizeFont 1)}}
               ><i class="fa-solid fa-plus"></i></button>
+              <button
+                type="button"
+                class="btn btn-sm code-icon d-md-none
+                  {{if this.isExpandedPane 'code-on'}}"
+                title="Taller editor"
+                aria-label="Taller editor"
+                aria-pressed="{{this.isExpandedPane}}"
+                {{on "click" this.togglePane}}
+              ><i class="fa-solid fa-arrows-up-down"></i></button>
               <button
                 type="button"
                 class="btn btn-sm code-icon {{if this.isFullscreen 'code-on'}}"
