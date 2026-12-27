@@ -6,7 +6,7 @@
  *
  * Usage: node storylang
  *
- * Scans the current Ember project and writes/updates public/storylang.json
+ * Scans the current Ember project and writes/updates config/storylang.json
  * from the actual files that exist in the app/ directory.
  */
 
@@ -956,7 +956,7 @@ function mergeByKey(existing, scanned, key) {
 (async () => {
   const cwd = process.cwd();
   const appDir = path.join(cwd, "app");
-  const configDir = path.join(cwd, "public");
+  const configDir = path.join(cwd, "config");
   const outputFile = path.join(configDir, "storylang.json");
 
   if (!fs.existsSync(appDir)) {
@@ -1004,7 +1004,7 @@ function mergeByKey(existing, scanned, key) {
   if (!fs.existsSync(configDir)) fs.mkdirSync(configDir, { recursive: true });
   fs.writeFileSync(outputFile, compactJSON(stripEmpty(merged)) + "\n", "utf8");
 
-  console.log(`✅  public/storylang.json updated`);
+  console.log(`✅  config/storylang.json updated`);
   console.log(`    routes:      ${routes.length}`);
   console.log(`    services:    ${services.length}`);
   console.log(`    types:       ${types.length}`);

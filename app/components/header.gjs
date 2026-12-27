@@ -4,7 +4,7 @@ import { action } from '@ember/object';
 import { service } from '@ember/service';
 import didInsert from '../modifiers/did-insert.js';
 import eq from 'ember-truth-helpers/helpers/eq';
-import Icon from './logo/icon.gjs';
+import Wordmark from './logo/wordmark.gjs';
 import { on } from '@ember/modifier';
 import HeaderNavItem from './header-nav-item.gjs';
 import { fn, get } from '@ember/helper';
@@ -65,12 +65,12 @@ export default class HeaderComponent extends Component {
   <template>
     <nav
       class="fs-4 fs-light border-bottom border-5 border-primary navbar navbar-expand bg-{{this.colormodes.mode}}
-        sticky-top py-0"
+        py-0"
       {{didInsert this.colormodes.initMode}}
     >
       {{#if @public}}
 
-        <div class="p-3 container-fluid">
+        <div class="px-3 container-fluid">
           <button
             id="main-menu-toggler"
             class="shadow-none navbar-toggler p-0"
@@ -86,13 +86,13 @@ export default class HeaderComponent extends Component {
           <div class="collapse navbar-collapse" id="navbarSupportedContent">
             <ul class="navbar-nav me-auto text-end d-flex align-items-stretch">
               {{#if (eq this.colormodes.mode "light")}}
-                <div class="py-1"><Icon
-                    @width="100"
+                <div class="d-flex py-3"><Wordmark
+                    @width="140"
                     @color="var(--bs-black)"
                   /></div>
               {{else}}
-                <div class="py-1"><Icon
-                    @width="100"
+                <div class="d-flex py-3"><Wordmark
+                    @width="140"
                     @color="var(--bs-white)"
                   /></div>
               {{/if}}
@@ -135,13 +135,13 @@ export default class HeaderComponent extends Component {
                   class="nav-link pt-2 px-3 px-lg-4 d-flex align-items-center justify-content-start"
                 >
                   {{#if (eq this.colormodes.mode "light")}}
-                    <div class="py-1"><Icon
-                        @width="100"
+                    <div class="d-flex py-2"><Wordmark
+                        @width="140"
                         @color="var(--bs-black)"
                       /></div>
                   {{else}}
-                    <div class="py-1"><Icon
-                        @width="100"
+                    <div class="d-flex py-2"><Wordmark
+                        @width="140"
                         @color="var(--bs-white)"
                       /></div>
                   {{/if}}

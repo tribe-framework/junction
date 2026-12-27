@@ -25,20 +25,7 @@ export default class StorylangIndexComponent extends Component {
   @action
   async loadModel() {
     try {
-      const response = await fetch('/storylang.json');
-
-      if (!response.ok) {
-        this.isEmpty = true;
-        return;
-      }
-
-      let data;
-      try {
-        data = await response.json();
-      } catch {
-        this.isEmpty = true;
-        return;
-      }
+      const { default: data } = await import('../../../config/storylang.json');
 
       // Treat missing or fully-empty data as the welcome state
       const hasContent =

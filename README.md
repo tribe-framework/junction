@@ -3,7 +3,7 @@
 **🚀 Build for publishing:**:
 
 ```bash
-bash build.sh
+npm run build
 ```
 
 ## Develop against a live Tribe
@@ -30,6 +30,6 @@ The proxy forwards `/api.php`, `/auth.php`, `/uploads.php`, `/search.php` and `/
 
 Every change made this way writes to live data. Failed logins count towards the live server's limit of 10 per 15 minutes from your IP address.
 
-`build.sh` moves `.env` aside before building, so these settings do not reach `dist`. The published `dist` reads `TRIBE_API_URL` from the server through `_head.php`.
+`npm run build` moves `.env` aside while it builds and puts it back afterwards, so these settings do not reach `dist`. The published `dist` reads `TRIBE_API_URL` from the server through `_head.php`.
 
 Leave `TRIBE_LIVE_URL` empty to run Junction against a local Tribe without the proxy. In that case, set `TRIBE_API_URL` to the local Tribe address, for example `http://localhost:12000`, and serve Junction on the port set as `JUNCTION_PORT` in Tribe's `.env`.

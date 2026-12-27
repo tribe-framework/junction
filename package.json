@@ -1,6 +1,6 @@
 {
   "name": "junction",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "private": true,
   "description": "Build your vision",
   "repository": "https://github.com/tribe-framework/junction",
@@ -15,7 +15,7 @@
     "test": "tests"
   },
   "scripts": {
-    "build": "vite build",
+    "build": "if [ -f .env ]; then mv .env .env.old; trap 'mv .env.old .env' EXIT; trap 'exit 1' INT TERM; fi; rm -f package-lock.json; vite build && node php-dist && sed 's|<?php include_once(\"_head.php\");?>|&<title></title>|' dist/index.php > dist/index.php.tmp && mv dist/index.php.tmp dist/index.php && rm -f dist.zip && if command -v zip > /dev/null; then (cd dist && zip -qr ../dist.zip .); else echo 'zip is not installed, so dist.zip was not created.'; fi",
     "format": "prettier . --cache --write",
     "lint": "concurrently \"npm:lint:*(!fix)\" --names \"lint:\" --prefixColors auto",
     "lint:css": "stylelint \"**/*.css\"",

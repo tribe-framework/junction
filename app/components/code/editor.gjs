@@ -127,6 +127,10 @@ export default class CodeEditorComponent extends Component {
     return this.tabs.get(this.active);
   }
 
+  get isText() {
+    return Boolean(this.activeTab && !this.activeTab.image);
+  }
+
   get selectedType() {
     return this.files?.find((file) => file.path === this.selected)?.type;
   }
@@ -150,7 +154,7 @@ export default class CodeEditorComponent extends Component {
 
   get fontStyle() {
     return htmlSafe(
-      `--code-font-size:${this.fontSize}px; height:calc(100vh - 80px); min-height:520px`,
+      `--code-font-size:${this.fontSize}px; height:calc(100vh - 62px); min-height:520px`,
     );
   }
 
@@ -346,15 +350,20 @@ export default class CodeEditorComponent extends Component {
     if (!this.tabs.has(path)) {
       const data = await this.code.request(this.urlFor(path));
       if (!this.report(data)) return;
-      if (!data.editable) {
-        this.errorMessage = `${path} is not a text file, or it is larger than 2 MB.`;
+      if (!data.editable && !data.image) {
+        this.errorMessage = `${path} cannot be opened. Text files can be up to 2 MB and images up to 8 MB.`;
         return;
       }
       const [language] = await Promise.all([loadLanguage(path), this.ready]);
       if (this.isDestroying) return;
       if (!this.tabs.has(path)) {
-        this.tabs.set(path, { path, hash: data.hash, dirty: false });
-        this.editor.open(path, data.content, language);
+        this.tabs.set(path, {
+          path,
+          hash: data.hash,
+          image: data.image,
+          dirty: false,
+        });
+        if (!data.image) this.editor.open(path, data.content, language);
       }
     }
     this.selected = path;
@@ -363,7 +372,8 @@ export default class CodeEditorComponent extends Component {
 
   show(path) {
     this.active = path;
-    if (this.editor.path !== path) this.editor.open(path);
+    if (!this.activeTab.image && this.editor.path !== path)
+      this.editor.open(path);
   }
 
   @action
@@ -671,7 +681,7 @@ export default class CodeEditorComponent extends Component {
                 class="btn btn-sm code-icon"
                 title="Find in this file"
                 aria-label="Find in this file"
-                disabled={{not this.active}}
+                disabled={{not this.isText}}
                 {{on "click" this.findInFile}}
               ><i class="fa-solid fa-magnifying-glass"></i></button>
               <button
@@ -722,10 +732,21 @@ export default class CodeEditorComponent extends Component {
             style="min-height:0"
           >
             <div
-              class="h-100 {{unless this.active 'invisible'}}"
+              class="h-100 {{unless this.isText 'invisible'}}"
               {{this.mount}}
               {{this.followSettings this.wrap this.fontSize}}
             ></div>
+            {{#if this.activeTab.image}}
+              <div
+                class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
+              >
+                <img
+                  class="mw-100 mh-100"
+                  src={{this.activeTab.image}}
+                  alt={{this.active}}
+                />
+              </div>
+            {{/if}}
             {{#unless this.active}}
               <div
                 class="position-absolute top-50 start-50 translate-middle text-muted"
