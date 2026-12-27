@@ -471,3 +471,15 @@ table tbody th {
     height: 280px;
   }
 }
+
+.search-records {
+  min-width: 44rem;
+}
+
+.search-line {
+  padding: 0.1rem 0.5rem;
+}
+
+.search-line:hover {
+  background-color: var(--bs-tertiary-bg);
+}

@@ -85,7 +85,7 @@ export default class CodeEditorComponent extends Component {
     window.addEventListener('beforeunload', this.warn);
     window.addEventListener('keydown', this.handleKey, true);
     document.addEventListener('fullscreenchange', this.followFullscreen);
-    this.load();
+    this.load().then(this.openTarget);
   }
 
   willDestroy() {
@@ -246,6 +246,22 @@ export default class CodeEditorComponent extends Component {
   async load() {
     this.errorMessage = null;
     this.report(await this.code.request(this.urlFor()));
+  }
+
+  @action
+  async openTarget() {
+    const { target } = this.code;
+    this.code.target = null;
+    if (target?.workspace !== this.args.workspace || this.isDestroying) return;
+    const { path, line, query } = target;
+    path
+      .split('/')
+      .slice(0, -1)
+      .forEach((_, index, parents) =>
+        this.expanded.add(parents.slice(0, index + 1).join('/')),
+      );
+    await this.open(path);
+    if (line && this.active === path) this.editor.goTo(line, query);
   }
 
   @action

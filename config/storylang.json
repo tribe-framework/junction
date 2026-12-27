@@ -21,8 +21,8 @@
       "slug": "docs"
     },
     {
-      "slug": "files",
-      "components": ["header", "input", "x-toggle", "footer"]
+      "slug": "search",
+      "components": ["header", "search", "footer"]
     },
     {
       "slug": "index",

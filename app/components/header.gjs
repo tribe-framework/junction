@@ -265,10 +265,10 @@ export default class HeaderComponent extends Component {
                         class="fa-solid fa-code-branch"
                       ></i>
                       Git</LinkTo></li>
-                  <li><LinkTo class="dropdown-item" @route="files"><i
+                  <li><LinkTo class="dropdown-item" @route="search"><i
                         class="fa-solid fa-magnifying-glass"
                       ></i>
-                      Search Uploads</LinkTo></li>
+                      Search</LinkTo></li>
                   {{#if this.loom.isLoom}}
                     <li><LinkTo class="dropdown-item" @route="threads"><i
                           class="fa-solid fa-network-wired"

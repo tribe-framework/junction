@@ -9,7 +9,7 @@ export default class Router extends EmberRouter {
 Router.map(function () {
   this.route('auth');
   this.route('type', { path: '/track/:slug' });
-  this.route('files');
+  this.route('search');
   this.route('public', { path: '/public/form/:slug' });
   this.route('docs');
   this.route('dist');

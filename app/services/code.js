@@ -4,6 +4,7 @@ import ENV from 'junction/config/environment';
 
 export default class CodeService extends Service {
   @tracked hasUnsaved = false;
+  target = null;
 
   get apiUrl() {
     return (ENV.TribeENV?.API_URL ?? '').replace(/\/+$/, '');
