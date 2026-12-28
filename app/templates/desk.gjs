@@ -6,6 +6,7 @@ import Overview from '../components/desk/overview.gjs';
 import Search from '../components/desk/search.gjs';
 import SearchToggle from '../components/desk/search-toggle.gjs';
 import TaskBox from '../components/desk/task-box.gjs';
+import UploadBox from '../components/desk/upload-box.gjs';
 import Tray from '../components/tray/shell.gjs';
 <template>
   {{pageTitle "Home"}}
@@ -26,11 +27,16 @@ import Tray from '../components/tray/shell.gjs';
           @onToggle={{@controller.toggleSearching}}
         ><Overview /></Search>
       {{else}}
-        <TaskBox />
-        <SearchToggle
-          @isOn={{false}}
-          @onToggle={{@controller.toggleSearching}}
-        />
+        <div class="desk-ask">
+          <div>
+            <TaskBox />
+            <SearchToggle
+              @isOn={{false}}
+              @onToggle={{@controller.toggleSearching}}
+            />
+          </div>
+          <UploadBox />
+        </div>
         <Overview />
       {{/if}}
     </main>

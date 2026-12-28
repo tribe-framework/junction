@@ -215,12 +215,12 @@ export default class DeskSearchComponent extends Component {
 
   <template>
     <form class="ask ask-search" role="search" {{on "submit" this.submit}}>
-      <label class="visually-hidden" for="search">Find anything you have made</label>
+      <label class="visually-hidden" for="search">Find anything in your archive</label>
       <input
         id="search"
         type="search"
         class="ask-input"
-        placeholder="Find anything you have made"
+        placeholder="Find anything in your archive"
         maxlength="200"
         autocomplete="off"
         value={{this.query}}

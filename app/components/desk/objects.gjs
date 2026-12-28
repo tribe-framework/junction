@@ -1,14 +1,9 @@
 import Component from '@glimmer/component';
-import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { LinkTo } from '@ember/routing';
 import { array, fn } from '@ember/helper';
 import { on } from '@ember/modifier';
-import { tracked } from '@glimmer/tracking';
 import eq from 'ember-truth-helpers/helpers/eq';
-import fileUrl from '../../helpers/file-url.js';
-import CopyButton from '../ui/copy-button.gjs';
-import UploadDropzone from '../uploads/dropzone.gjs';
 import timeSince from '../../utils/time-since.js';
 
 const TABS = [
@@ -20,15 +15,11 @@ const TABS = [
   { slug: 'trash', title: 'Trash', track: 'deleted_record' },
 ];
 
-const toJson = (file) => JSON.stringify(file, null, '\t');
-
 export default class DeskObjectsComponent extends Component {
   @service feed;
   @service object;
   @service track;
   @service types;
-
-  @tracked uploaded = [];
 
   constructor(owner, args) {
     super(owner, args);
@@ -53,28 +44,11 @@ export default class DeskObjectsComponent extends Component {
 
   typeOf = (record) => this.feed.source ?? record.modules.type;
 
-  @action
-  showUploaded(file) {
-    this.uploaded = [file, ...this.uploaded];
-  }
-
   <template>
     <section aria-labelledby="objects-title">
       <div class="section-head">
         <h2 id="objects-title" class="section-title">Records</h2>
-        <UploadDropzone @name="desk-uploads" @onUpload={{this.showUploaded}} />
         <LinkTo @route="desk.new-object" class="text-button link">New record</LinkTo>
-        {{#if this.uploaded.length}}
-          <div class="uploaded">
-            {{#each this.uploaded as |file|}}
-              <div class="row">
-                <span class="row-title">{{file.name}}</span>
-                <CopyButton @text={{fileUrl file.url}} @label="Copy link" />
-                <CopyButton @text={{toJson file}} @label="Copy JSON" />
-              </div>
-            {{/each}}
-          </div>
-        {{/if}}
       </div>
 
       <div class="choices" role="group" aria-label="Show records">

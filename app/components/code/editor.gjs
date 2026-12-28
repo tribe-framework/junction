@@ -12,7 +12,6 @@ import eq from 'ember-truth-helpers/helpers/eq';
 import not from 'ember-truth-helpers/helpers/not';
 import Tree from './tree.gjs';
 import Results from './results.gjs';
-import ToolLinks from '../desk/tool-links.gjs';
 import Log from '../applications/log.gjs';
 import RunButtons from '../applications/run-buttons.gjs';
 import CodeMirror, {
@@ -536,7 +535,6 @@ export default class CodeEditorComponent extends Component {
           aria-label="Go back"
           {{on "click" this.goBack}}
         ><img src="/favicon.png" width="28" height="28" alt="" /></button>
-        <ToolLinks />
         <nav class="choices" aria-label="Workspace">
           {{#each this.workspaces as |name|}}
             <LinkTo

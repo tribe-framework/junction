@@ -78,6 +78,7 @@
         "desk/search",
         "desk/task-box",
         "desk/search-toggle",
+        "desk/upload-box",
         "desk/overview",
         "desk/build",
         "tray/shell"
@@ -715,20 +716,13 @@
     },
     {
       "slug": "desk/objects",
-      "tracked_vars": [{ "uploaded": "array" }],
       "inherited_args": [
         { "route": "var" },
         { "model": "var" },
-        { "models": "var" },
-        { "name": "var" },
-        { "on-upload": "var" },
-        { "text": "var" },
-        { "label": "var" }
+        { "models": "var" }
       ],
       "getters": ["tabs", "source", "route"],
-      "actions": ["show-uploaded"],
       "functions": ["constructor"],
-      "helpers": ["file-url"],
       "services": ["feed", "object", "track", "types"]
     },
     {
@@ -821,6 +815,18 @@
       "inherited_args": [{ "route": "var" }, { "model": "var" }],
       "functions": ["constructor"],
       "services": ["loom", "tools"]
+    },
+    {
+      "slug": "desk/upload-box",
+      "tracked_vars": [{ "uploaded": "array" }],
+      "inherited_args": [
+        { "name": "var" },
+        { "on-upload": "var" },
+        { "text": "var" },
+        { "label": "var" }
+      ],
+      "actions": ["show-uploaded"],
+      "helpers": ["file-url"]
     },
     {
       "slug": "desk/visitors",
