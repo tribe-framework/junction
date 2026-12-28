@@ -2,7 +2,6 @@ import Component from '@glimmer/component';
 import { service } from '@ember/service';
 import { LinkTo } from '@ember/routing';
 import { on } from '@ember/modifier';
-import BuildFiles from './build-files.gjs';
 import RunButtons from '../applications/run-buttons.gjs';
 
 const formatDate = (seconds) =>
@@ -62,7 +61,6 @@ export default class BuildSitesComponent extends Component {
               @site={{site}}
               @opensLog={{true}}
             /></div>
-          <BuildFiles @workspace={{site.slot.name}} />
         {{else if this.applications.status}}
           <div class="muted">No application yet</div>
           <div class="build-actions"><LinkTo
@@ -84,7 +82,6 @@ export default class BuildSitesComponent extends Component {
           @model="custom"
           class="button button-quiet"
         >Edit code</LinkTo></div>
-      <BuildFiles @workspace="custom" />
     </section>
   </template>
 }

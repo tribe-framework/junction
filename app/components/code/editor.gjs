@@ -18,7 +18,6 @@ import CodeMirror, {
   loadCodeMirror,
   loadLanguage,
 } from '../../utils/code-mirror.js';
-import { rememberFile } from '../../utils/recent-files.js';
 
 const FONT_SIZE_KEY = 'junction_code_font_size';
 const WRAP_KEY = 'junction_code_wrap';
@@ -390,7 +389,6 @@ export default class CodeEditorComponent extends Component {
       }
     }
     this.selected = path;
-    rememberFile(this.args.workspace, path);
     this.show(path);
   }
 

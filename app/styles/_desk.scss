@@ -371,22 +371,6 @@
   }
 }
 
-.ui .build-file {
-  display: block;
-  width: 100%;
-  min-height: 36px;
-  overflow: hidden;
-  font-family: var(--font-code);
-  font-size: 14px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-
-  &:hover {
-    text-decoration: underline;
-    text-underline-offset: 5px;
-  }
-}
-
 .build-tracks {
   display: flex;
   flex-wrap: wrap;
