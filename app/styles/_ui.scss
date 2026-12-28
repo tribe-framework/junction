@@ -213,12 +213,6 @@ html[data-view="dim"] {
   }
 }
 
-.ui .button-square {
-  width: 48px;
-  min-height: 48px;
-  padding: 0;
-}
-
 .actions,
 .inline {
   display: flex;
@@ -413,23 +407,6 @@ html[data-view="dim"] {
   &:disabled {
     opacity: 0.5;
     cursor: default;
-  }
-}
-
-.ui .switch-large {
-  width: 56px;
-  height: 32px;
-  border-radius: 16px;
-
-  &::before {
-    inset-block-start: 3px;
-    inset-inline-start: 3px;
-    width: 22px;
-    height: 22px;
-  }
-
-  &:checked::before {
-    transform: translateX(24px);
   }
 }
 

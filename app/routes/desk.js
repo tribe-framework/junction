@@ -11,7 +11,6 @@ export default class DeskRoute extends Route {
   queryParams = {
     q: { replace: true },
     publicOnly: { replace: true },
-    isSearching: { replace: true },
   };
 
   @action

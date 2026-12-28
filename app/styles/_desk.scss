@@ -80,29 +80,14 @@
   appearance: none;
 }
 
-.ui .ask-task .ask-input {
-  height: 60px;
-}
-
 .ui .ask-search .ask-input {
   height: 60px;
-  font-size: 40px;
+  font-size: min(40px, 3.4vw);
   line-height: 60px;
 
   &::-webkit-search-cancel-button {
     display: none;
   }
-}
-
-.search-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 52px;
-  margin-top: 12px;
-  font-size: 19px;
-  font-weight: 500;
-  cursor: pointer;
 }
 
 .search-options {

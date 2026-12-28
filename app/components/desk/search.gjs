@@ -9,14 +9,11 @@ import { array, fn } from '@ember/helper';
 import and from 'ember-truth-helpers/helpers/and';
 import eq from 'ember-truth-helpers/helpers/eq';
 import not from 'ember-truth-helpers/helpers/not';
-import didInsert from '../../modifiers/did-insert.js';
 import fileUrl from '../../helpers/file-url.js';
 import SearchGroup from './search-group.gjs';
-import SearchToggle from './search-toggle.gjs';
+import UploadBox from './upload-box.gjs';
 
 const PER_PAGE = 10;
-
-const focus = (element) => element.focus();
 
 const day = (seconds) =>
   seconds
@@ -214,41 +211,45 @@ export default class DeskSearchComponent extends Component {
   }
 
   <template>
-    <form class="ask ask-search" role="search" {{on "submit" this.submit}}>
-      <label class="visually-hidden" for="search">Find anything in your archive</label>
-      <input
-        id="search"
-        type="search"
-        class="ask-input"
-        placeholder="Find anything in your archive"
-        maxlength="200"
-        autocomplete="off"
-        value={{this.query}}
-        {{on "input" this.updateQuery}}
-        {{didInsert focus}}
-      />
-      {{#if this.query}}
-        <button
-          type="button"
-          class="text-button"
-          {{on "click" this.clear}}
-        >Clear</button>
-      {{/if}}
-    </form>
+    <div class="desk-ask">
+      <div>
+        <form class="ask ask-search" role="search" {{on "submit" this.submit}}>
+          <label class="visually-hidden" for="search">Find anything in your
+            archive</label>
+          <input
+            id="search"
+            type="search"
+            class="ask-input"
+            placeholder="Find anything in your archive"
+            maxlength="200"
+            autocomplete="off"
+            value={{this.query}}
+            {{on "input" this.updateQuery}}
+          />
+          {{#if this.query}}
+            <button
+              type="button"
+              class="text-button"
+              {{on "click" this.clear}}
+            >Clear</button>
+          {{/if}}
+        </form>
 
-    <div class="search-options">
-      <SearchToggle @isOn={{true}} @onToggle={{@onToggle}} />
-      <button
-        type="button"
-        class="choice"
-        aria-pressed="{{@publicOnly}}"
-        {{on "click" this.togglePublic}}
-      >Public only</button>
-      <span class="muted">{{if
-          @publicOnly
-          "Only results that a visitor could find are shown. Application code is never public."
-          "Put words in double quotes to find them in that exact order."
-        }}</span>
+        <div class="search-options">
+          <button
+            type="button"
+            class="choice"
+            aria-pressed="{{@publicOnly}}"
+            {{on "click" this.togglePublic}}
+          >Public only</button>
+          <span class="muted">{{if
+              @publicOnly
+              "Only results that a visitor could find are shown. Application code is never public."
+              "Put words in double quotes to find them in that exact order."
+            }}</span>
+        </div>
+      </div>
+      <UploadBox />
     </div>
 
     <div aria-live="polite">
