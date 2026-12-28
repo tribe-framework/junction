@@ -1,6 +1,10 @@
+<?php
+include_once("_init.php");
+header("Content-Type: application/manifest+json");
+?>
 {
-  "name": "Junction",
-  "short_name": "Junction",
+  "name": <?php echo json_encode($junction_name) ?>,
+  "short_name": <?php echo json_encode($junction_name) ?>,
   "description": "Build your vision",
   "start_url": "/",
   "scope": "/",

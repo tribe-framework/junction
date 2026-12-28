@@ -2,6 +2,7 @@ import Component from '@glimmer/component';
 import { service } from '@ember/service';
 import { LinkTo } from '@ember/routing';
 import { on } from '@ember/modifier';
+import junctionName from '../../utils/junction-name.js';
 import Wordmark from '../logo/wordmark.gjs';
 
 export default class DeskHeaderComponent extends Component {
@@ -11,7 +12,7 @@ export default class DeskHeaderComponent extends Component {
 
   <template>
     <header class="gutter header">
-      <LinkTo @route="desk.index" class="header-mark" aria-label="Junction">
+      <LinkTo @route="desk.index" class="header-mark" aria-label={{junctionName}}>
         <Wordmark @width="140" @color="var(--ink)" />
       </LinkTo>
       <LinkTo @route="desk.settings" class="header-project text-button">

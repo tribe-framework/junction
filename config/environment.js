@@ -28,6 +28,7 @@ module.exports = function (environment) {
     },
 
     JUNCTION_SLUG: process.env.JUNCTION_SLUG,
+    JUNCTION_URL: process.env.JUNCTION_URL,
     DIST_URL: process.env.DIST_URL,
     DIST_PHP_URL: process.env.DIST_PHP_URL,
     PLAUSIBLE_EMBED_URL: process.env.PLAUSIBLE_EMBED_URL,

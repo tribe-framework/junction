@@ -1,8 +1,11 @@
 import pageTitle from 'ember-page-title/helpers/page-title';
 import { on } from '@ember/modifier';
+import ENV from 'junction/config/environment';
 import fileUrl from '../helpers/file-url.js';
 import Wordmark from '../components/logo/wordmark.gjs';
 import ObjectEditor from '../components/object/editor.gjs';
+
+const junctionUrl = ENV.JUNCTION_URL || '/';
 
 const buttonText = (track) =>
   track.public_form.button_text || `New ${track.name}`;
@@ -67,7 +70,7 @@ const buttonText = (track) =>
       <footer class="gutter public-foot">
         <a
           class="muted"
-          href="https://junction.express"
+          href={{junctionUrl}}
           target="_blank"
           rel="noopener noreferrer"
         >Powered by <Wordmark @width="92" @color="currentColor" /></a>

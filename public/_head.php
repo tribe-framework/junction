@@ -1,9 +1,12 @@
 <?php
-    $meta_title       = "Junction";
+    $meta_title       = $junction_name;
     $meta_description = "Build your vision";
     $meta_image_url   = "/assets/img/cover.png";
     $twitter_handle   = "";
 ?>
+
+<link rel="manifest" href="/manifest.php">
+<meta name="apple-mobile-web-app-title" content="<?php echo $meta_title ?>">
 
 <title><?php echo $meta_title ?></title>
 <meta name="description" content="<?php echo $meta_description ?>">

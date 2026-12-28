@@ -4,7 +4,6 @@ import { service } from '@ember/service';
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { tracked } from '@glimmer/tracking';
-import ENV from 'junction/config/environment';
 import AsyncButton from '../ui/async-button.gjs';
 import Toggle from '../ui/toggle.gjs';
 import TrayPage from '../tray/page.gjs';
@@ -20,7 +19,7 @@ export default class SettingsComponent extends Component {
   @tracked blocksPublic =
     this.types.webapp.block_read_access_without_apikey === true;
 
-  isHosted = ENV.JUNCTION_SLUG !== 'junction';
+  isHosted = window.location.hostname.endsWith('junction.express');
 
   @action
   update(key, event) {
