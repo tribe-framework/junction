@@ -2,9 +2,11 @@ import Component from '@glimmer/component';
 import { action } from '@ember/object';
 import { tracked } from '@glimmer/tracking';
 import { on } from '@ember/modifier';
+import { service } from '@ember/service';
 import ENV from 'junction/config/environment';
 import TrayPage from '../tray/page.gjs';
 import Version from './version.gjs';
+import JobLog from './job-log.gjs';
 import not from 'ember-truth-helpers/helpers/not';
 import eq from 'ember-truth-helpers/helpers/eq';
 
@@ -15,6 +17,8 @@ const SOURCE_LABELS = {
 };
 
 export default class VersionsComponent extends Component {
+  @service access;
+
   @tracked status = null;
   @tracked isLoading = false;
   @tracked runningAction = null;
@@ -32,7 +36,11 @@ export default class VersionsComponent extends Component {
   }
 
   get isBusy() {
-    return this.runningAction !== null || this.status?.busy === true;
+    return (
+      this.runningAction !== null ||
+      this.status?.busy === true ||
+      this.access.isBusy
+    );
   }
 
   get junction() {
@@ -138,6 +146,25 @@ export default class VersionsComponent extends Component {
       this.status?.ready &&
       this.tribe?.available &&
       this.tribe?.update_available &&
+      !this.isBusy
+    );
+  }
+
+  get pendingUpdates() {
+    return [
+      ['Tribe', this.framework],
+      ['Tribe core', this.tribe],
+      ['Junction', this.junction],
+    ]
+      .filter(([, item]) => item?.available && item.update_available)
+      .map(([label, item]) => `${label} to ${item.latest.tag}`);
+  }
+
+  get canUpgradeAll() {
+    return (
+      this.status?.ready &&
+      this.status.upgrade_all &&
+      this.pendingUpdates.length > 0 &&
       !this.isBusy
     );
   }
@@ -262,6 +289,8 @@ export default class VersionsComponent extends Component {
       if (data.status === 'success') {
         this.status = data;
         this.successMessage = data.message;
+        this.errorMessage = data.error_message ?? null;
+        if (data.job) this.access.follow(data.job);
         if (data.reload_junction) this.reloadJunction = true;
         if (name === 'build_junction') this.watchBuild();
       } else {
@@ -274,6 +303,14 @@ export default class VersionsComponent extends Component {
     } finally {
       this.runningAction = null;
     }
+  }
+
+  @action
+  upgradeAll() {
+    this.run(
+      'upgrade_all',
+      `Update ${this.pendingUpdates.join(', ')}? A Tribe update replaces everything except .env, docker-compose.yml, logs, applications, uploads and config/mysql/my.cnf, and can restart the containers. The current versions are kept for one revert.`,
+    );
   }
 
   @action
@@ -296,7 +333,7 @@ export default class VersionsComponent extends Component {
   upgradeFramework() {
     this.run(
       'upgrade_framework',
-      `Update Tribe to ${this.framework.latest.tag}? Everything except .env, docker-compose.yml, logs, applications, uploads and config/mysql/my.cnf is replaced. The current version is kept for one revert.`,
+      `Update Tribe to ${this.framework.latest.tag}? Everything except .env, docker-compose.yml, logs, applications, uploads and config/mysql/my.cnf is replaced, and the containers can restart. The current version is kept for one revert.`,
     );
   }
 
@@ -359,7 +396,12 @@ export default class VersionsComponent extends Component {
         {{#if this.errorMessage}}
           <p class="notice notice-danger">{{this.errorMessage}}</p>
         {{/if}}
+        {{#if this.access.errorMessage}}
+          <p class="notice notice-danger">{{this.access.errorMessage}}</p>
+        {{/if}}
       </div>
+
+      <JobLog @source={{this.access}} />
 
       {{#if this.log}}
         <details>
@@ -377,13 +419,62 @@ export default class VersionsComponent extends Component {
             <code>/var/www/versions</code>.</p>
         {{/if}}
 
+        <section class="block">
+          <button
+            type="button"
+            class="button {{unless this.canUpgradeAll 'button-quiet'}}"
+            disabled={{not this.canUpgradeAll}}
+            {{on "click" this.upgradeAll}}
+          >{{if
+              (eq this.runningAction "upgrade_all")
+              "Updating all"
+              "Update all"
+            }}</button>
+          {{#unless this.status.upgrade_all}}
+            <p class="muted">Update Tribe once below to enable Update all.</p>
+          {{/unless}}
+          <details>
+            <summary>Update separately</summary>
+            <div class="actions">
+              <button
+                type="button"
+                class="button
+                  {{unless this.canUpgradeFramework 'button-quiet'}}"
+                disabled={{not this.canUpgradeFramework}}
+                {{on "click" this.upgradeFramework}}
+              >{{if
+                  (eq this.runningAction "upgrade_framework")
+                  "Updating Tribe"
+                  "Update Tribe"
+                }}</button>
+              <button
+                type="button"
+                class="button {{unless this.canUpgradeTribe 'button-quiet'}}"
+                disabled={{not this.canUpgradeTribe}}
+                {{on "click" this.upgradeTribe}}
+              >{{if
+                  (eq this.runningAction "upgrade_tribe")
+                  "Updating Tribe core"
+                  "Update Tribe core"
+                }}</button>
+              <button
+                type="button"
+                class="button {{unless this.canUpgradeJunction 'button-quiet'}}"
+                disabled={{not this.canUpgradeJunction}}
+                {{on "click" this.upgradeJunction}}
+              >{{if
+                  (eq this.runningAction "upgrade_junction")
+                  "Updating Junction"
+                  "Update Junction"
+                }}</button>
+            </div>
+          </details>
+        </section>
+
         <Version
           @title="Tribe framework"
           @package={{this.framework}}
           @isUpToDate={{this.frameworkUpToDate}}
-          @canUpdate={{this.canUpgradeFramework}}
-          @isRunning={{eq this.runningAction "upgrade_framework"}}
-          @onUpdate={{this.upgradeFramework}}
           @previous={{this.frameworkPrevious}}
           @onRevert={{this.revertFramework}}
           @isBusy={{this.isBusy}}
@@ -402,9 +493,6 @@ export default class VersionsComponent extends Component {
           @package={{this.junction}}
           @latestLabel={{this.junctionLatestLabel}}
           @isUpToDate={{this.junctionUpToDate}}
-          @canUpdate={{this.canUpgradeJunction}}
-          @isRunning={{eq this.runningAction "upgrade_junction"}}
-          @onUpdate={{this.upgradeJunction}}
           @previous={{this.junctionPrevious}}
           @onRevert={{this.revertJunction}}
           @isBusy={{this.isBusy}}
@@ -474,7 +562,7 @@ export default class VersionsComponent extends Component {
               </details>
             {{/if}}
             <p class="muted">A build prepares the dist only. Install it with
-              Update on Junction.
+              Update all.
               {{#if this.custom.is_loom}}
                 Threads of this Loom without their own
                 <code>applications/junction</code>
@@ -487,9 +575,6 @@ export default class VersionsComponent extends Component {
           @title="Tribe core"
           @package={{this.tribe}}
           @isUpToDate={{this.tribeUpToDate}}
-          @canUpdate={{this.canUpgradeTribe}}
-          @isRunning={{eq this.runningAction "upgrade_tribe"}}
-          @onUpdate={{this.upgradeTribe}}
           @previous={{this.tribePrevious}}
           @onRevert={{this.revertTribe}}
           @isBusy={{this.isBusy}}

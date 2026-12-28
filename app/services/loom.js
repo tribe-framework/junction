@@ -106,7 +106,12 @@ export default class LoomService extends Service {
         { headers: { Accept: 'application/json' } },
       );
       const data = await response.json();
-      if (data.status !== 'success' || this.job?.id !== id) return;
+      if (this.job?.id !== id) return;
+      if (data.status !== 'success') {
+        this.job = null;
+        this.errorMessage = data.error_message ?? 'The request failed.';
+        return;
+      }
       this.job = {
         ...data.job,
         log: this.job.log + (data.job.log ?? ''),

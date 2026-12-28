@@ -1,18 +1,9 @@
 import { on } from '@ember/modifier';
-import not from 'ember-truth-helpers/helpers/not';
 
 <template>
   <section class="block">
-    <div class="block-head">
-      <h2 class="section-title">{{@title}}
-        {{#if @source}}<span class="muted">from {{@source}}</span>{{/if}}</h2>
-      <button
-        type="button"
-        class="button {{unless @canUpdate 'button-quiet'}}"
-        disabled={{not @canUpdate}}
-        {{on "click" @onUpdate}}
-      >{{if @isRunning "Updating" "Update"}}</button>
-    </div>
+    <h2 class="section-title">{{@title}}
+      {{#if @source}}<span class="muted">from {{@source}}</span>{{/if}}</h2>
     <dl class="facts">
       <dt>Installed</dt>
       <dd>{{if @package.installed @package.installed "Unknown"}}</dd>

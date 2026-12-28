@@ -29,6 +29,7 @@ export default class JobLogComponent extends Component {
       centrifugo: 'Switching Centrifugo of',
       cronicle: 'Switching Cronicle of',
       access: 'Changing the addresses of',
+      up: 'Applying the update to',
     };
     return `${labels[this.job.kind] ?? this.job.kind} ${this.job.thread}`;
   }
