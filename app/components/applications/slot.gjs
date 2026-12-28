@@ -5,12 +5,18 @@ import { service } from '@ember/service';
 import { on } from '@ember/modifier';
 import { fn } from '@ember/helper';
 import { LinkTo } from '@ember/routing';
+import eq from 'ember-truth-helpers/helpers/eq';
 import Toggle from '../ui/toggle.gjs';
 import Download from './download.gjs';
 import Dropzone from './dropzone.gjs';
 import RunButtons from './run-buttons.gjs';
 
 const NAME_RE = /^[a-z][a-z0-9-]{1,63}$/;
+
+const TYPES = [
+  { id: 'ember', label: 'Ember' },
+  { id: 'static', label: 'Static HTML' },
+];
 
 const slug = (raw) =>
   raw
@@ -25,6 +31,9 @@ export default class ApplicationsSlotComponent extends Component {
 
   @tracked isReplacing = false;
   @tracked newName = '';
+  @tracked newType = 'ember';
+
+  types = TYPES;
 
   get occupant() {
     return this.args.site.slot?.name ?? null;
@@ -80,12 +89,18 @@ export default class ApplicationsSlotComponent extends Component {
   }
 
   @action
+  setType(type) {
+    this.newType = type;
+  }
+
+  @action
   async create(event) {
     event.preventDefault();
     if (!this.canCreate || !this.confirmReplace(this.newName)) return;
     const started = await this.applications.run({
       action: 'create',
       name: this.newName,
+      type: this.newType,
       target: this.args.site.target,
       replace: this.occupant ?? '',
     });
@@ -128,10 +143,23 @@ export default class ApplicationsSlotComponent extends Component {
       </div>
 
       {{#if this.showsForm}}
-        <Dropzone @label="an ember-tribe folder" @onFile={{this.send}} />
+        <Dropzone
+          @label="an ember-tribe or static HTML folder"
+          @onFile={{this.send}}
+        />
 
         <form class="line-form" {{on "submit" this.create}}>
           <label for="new-{{@site.target}}">Or create a new application</label>
+          <div class="choices" role="group" aria-label="Application type">
+            {{#each this.types as |type|}}
+              <button
+                type="button"
+                class="choice"
+                aria-pressed="{{eq this.newType type.id}}"
+                {{on "click" (fn this.setType type.id)}}
+              >{{type.label}}</button>
+            {{/each}}
+          </div>
           <input
             id="new-{{@site.target}}"
             type="text"
@@ -180,14 +208,16 @@ export default class ApplicationsSlotComponent extends Component {
         </div>
 
         <div class="actions">
-          <label class="check"><Toggle
-              @value={{@site.slot.php}}
-              @disabled={{this.applications.isBusy}}
-              @onToggle={{fn this.applications.setPhp @site.target}}
-            />
-            <span>Run on PHP, with
-              <code>node php-dist</code>
-              after the build</span></label>
+          {{#unless (eq @site.slot.type "static")}}
+            <label class="check"><Toggle
+                @value={{@site.slot.php}}
+                @disabled={{this.applications.isBusy}}
+                @onToggle={{fn this.applications.setPhp @site.target}}
+              />
+              <span>Run on PHP, with
+                <code>node php-dist</code>
+                after the build</span></label>
+          {{/unless}}
           <Download @name={{this.occupant}} />
           <button
             type="button"

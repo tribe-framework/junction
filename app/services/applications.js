@@ -241,9 +241,12 @@ export default class ApplicationsService extends Service {
 
   @action
   deploy(site) {
+    const { name, type } = site.slot;
+    const task =
+      type === 'static' ? `Publish ${name}` : `Build ${name} and publish it`;
     if (
       !confirm(
-        `Build ${site.slot.name} and publish it to ${site.domain ?? site.target}? The current site is kept as a previous version in Deploy.`,
+        `${task} to ${site.domain ?? site.target}? The current site is kept as a previous version in Deploy.`,
       )
     )
       return;
