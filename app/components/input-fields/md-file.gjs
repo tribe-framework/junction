@@ -4,13 +4,12 @@ const extensions = ['md', 'markdown'];
 
 <template>
   <SingleFile
-    @mutObjectModuleValue={{@mutObjectModuleValue}}
+    @field={{@field}}
     @type={{@type}}
-    @module={{@module}}
     @id={{@id}}
-    @object={{@object}}
+    @inputId={{@inputId}}
+    @values={{@values}}
+    @onChange={{@onChange}}
     @extensions={{extensions}}
-    @icon="fa-file-lines"
-    @label="Markdown file"
   />
 </template>

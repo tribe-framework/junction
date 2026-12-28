@@ -1,0 +1,126 @@
+.code-editor {
+  --bs-body-color: #f4f6f9;
+  --bs-body-bg: #343e48;
+  --bs-border-color: #21282f;
+  --code-dot: 1px;
+  color: var(--bs-body-color);
+  background-color: var(--bs-body-bg);
+
+  &,
+  .btn,
+  .form-control {
+    font-family: Menlo, "DejaVu Sans Mono", Consolas, monospace;
+  }
+
+  .btn {
+    --bs-btn-color: #f4f6f9;
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-disabled-color: #9299a3;
+  }
+
+  .btn:hover {
+    background-color: #404b57;
+  }
+
+  .code-icon {
+    --bs-btn-border-color: transparent;
+    padding: 0.15rem 0.45rem;
+  }
+
+  .code-on,
+  .code-selected {
+    color: #ffffff;
+    background-color: #53616f;
+  }
+
+  .form-control {
+    background-color: transparent;
+    box-shadow: none;
+  }
+}
+
+@media (min-resolution: 2dppx) {
+  .code-editor {
+    --code-dot: 0.5px;
+  }
+}
+
+@media (hover: hover) {
+  .code-editor .cm-gutters:not(:hover) span[title="Fold line"]::before {
+    opacity: 0;
+  }
+}
+
+.code-files,
+.code-bar {
+  background-color: #293039;
+}
+
+.code-files ul,
+.code-files ul .btn,
+.code-files .form-control {
+  font-size: 12px;
+}
+
+.code-tab .btn {
+  font-size: var(--code-font-size);
+}
+
+.code-tab:not(.code-tab-active) .btn {
+  --bs-btn-color: #b9bec9;
+}
+
+.code-tab-active {
+  background-color: #343e48;
+}
+
+.code-files .code-match {
+  color: #b9bec9;
+  padding-left: 1.4rem;
+}
+
+.code-line {
+  color: #ffbe74;
+}
+
+.code-minimap {
+  position: absolute;
+  right: 0;
+  display: none;
+  cursor: default;
+  touch-action: none;
+}
+
+@media (min-width: 768px) {
+  .code-minimap {
+    display: block;
+  }
+
+  .code-editor .cm-scroller {
+    margin-right: 113px;
+  }
+}
+
+.code-root:fullscreen {
+  padding-inline: 8px;
+  background: var(--ground);
+  overflow: auto;
+}
+
+@media (max-width: 767.98px) {
+  .code-expanded,
+  .code-expanded .code-editor {
+    height: auto !important;
+    flex: none !important;
+  }
+
+  .code-expanded .code-pane {
+    height: 90vh;
+    flex: none !important;
+  }
+
+  .code-expanded .code-files {
+    height: 280px;
+  }
+}

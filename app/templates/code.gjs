@@ -1,12 +1,15 @@
 import pageTitle from 'ember-page-title/helpers/page-title';
-import Header from '../components/header.gjs';
+import Header from '../components/desk/header.gjs';
+import ToolLinks from '../components/desk/tool-links.gjs';
 import Editor from '../components/code/editor.gjs';
 <template>
   {{pageTitle "Code"}}
 
-  <Header />
+  <div class="ui">
+    <Header><ToolLinks /></Header>
+  </div>
 
-  <div class="px-2">
+  <div class="gutter">
     {{#each @model key="@identity" as |workspace|}}
       <Editor @workspace={{workspace}} />
     {{/each}}

@@ -6,14 +6,11 @@ import { service } from '@ember/service';
 
 export default class AuthService extends Service {
   @service router;
-  @service type;
 
   @tracked inputPassword = '';
   @tracked isLoggedIn = false;
-  @tracked goToRouteAfterLogin = 'index';
-  @tracked goToSlugAfterLogin = '';
-  @tracked implementationSummary = '';
-  @tracked blueprintLink = '';
+  @tracked isWorking = false;
+  returnPath = '/';
 
   constructor() {
     super(...arguments);
@@ -70,7 +67,6 @@ export default class AuthService extends Service {
   }
 
   checkIfLoggedIn = async () => {
-    this.type.loadingSearchResults = true;
     try {
       const response = await fetch(this.tribeUrl('/auth.php?action=status'), {
         headers: { Accept: 'application/json' },
@@ -80,30 +76,12 @@ export default class AuthService extends Service {
     } catch {
       this.isLoggedIn = false;
     }
-    this.type.loadingSearchResults = false;
     return this.isLoggedIn;
   };
 
-  urlAfterLogin() {
-    if (
-      !this.goToRouteAfterLogin ||
-      this.goToRouteAfterLogin == 'index' ||
-      this.goToRouteAfterLogin == 'auth'
-    ) {
-      return this.router.urlFor('index');
-    }
-    if (this.goToSlugAfterLogin) {
-      return this.router.urlFor(
-        this.goToRouteAfterLogin,
-        this.goToSlugAfterLogin,
-      );
-    }
-    return this.router.urlFor(this.goToRouteAfterLogin);
-  }
-
   @action
   async submitPassword() {
-    this.type.loadingSearchResults = true;
+    this.isWorking = true;
     let response;
     try {
       response = await fetch(this.tribeUrl('/auth.php?action=login'), {
@@ -118,11 +96,11 @@ export default class AuthService extends Service {
       response = null;
     }
     this.inputPassword = '';
-    this.type.loadingSearchResults = false;
+    this.isWorking = false;
 
     if (response?.ok) {
       this.isLoggedIn = true;
-      window.location.assign(this.urlAfterLogin());
+      window.location.assign(this.returnPath);
     } else if (response?.status === 401) {
       alert('Incorrect password.');
     } else if (response?.status === 429) {
@@ -134,11 +112,6 @@ export default class AuthService extends Service {
           `Login failed. Tribe responded with ${response?.status ?? 'no response'}.`,
       );
     }
-  }
-
-  @action
-  async justGoToRouteAfterLogin() {
-    window.location.assign(this.urlAfterLogin());
   }
 
   @action

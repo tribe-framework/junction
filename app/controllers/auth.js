@@ -6,7 +6,8 @@ export default class AuthController extends Controller {
   @service auth;
 
   @action
-  clickSubmitButton(e) {
-    document.querySelector('#auth-submit-password-btn').click();
+  submit(event) {
+    event.preventDefault();
+    this.auth.submitPassword();
   }
 }

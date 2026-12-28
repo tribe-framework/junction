@@ -1,0 +1,209 @@
+.sheet-scroll {
+  overflow: auto;
+}
+
+.sheet-fill {
+  flex: 1;
+  min-height: 240px;
+  margin-inline: -44px;
+  border-top: 1px solid var(--line);
+}
+
+.ui .sheet {
+  min-width: 100%;
+  border-spacing: 0;
+  border-collapse: separate;
+  font-size: 15px;
+
+  th,
+  td {
+    height: 40px;
+    padding: 0 12px;
+    border: solid var(--line);
+    border-width: 0 1px 1px 0;
+    background: var(--pane);
+    font-weight: 400;
+    text-align: start;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  thead th {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    color: var(--muted);
+    font-size: 14px;
+
+    button {
+      min-height: 32px;
+    }
+
+    &:not([aria-sort="none"]) {
+      color: var(--ink);
+    }
+  }
+
+  .sheet-id {
+    position: sticky;
+    z-index: 1;
+    inset-inline-start: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  thead .sheet-id {
+    z-index: 2;
+    padding-inline-start: 40px;
+  }
+
+  .sheet-id .check {
+    min-height: 32px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  tbody tr:hover :is(th, td),
+  .sheet-selected :is(th, td) {
+    background: color-mix(in srgb, var(--accent) 12%, var(--pane));
+  }
+
+  .sheet-primary {
+    min-width: 300px;
+  }
+
+  tbody .sheet-primary {
+    position: relative;
+    font-weight: 500;
+  }
+}
+
+.sheet-fill .sheet {
+  .sheet-id {
+    padding-inline-start: 44px;
+  }
+
+  thead .sheet-id {
+    padding-inline-start: 72px;
+  }
+}
+
+.sheet-cell {
+  max-width: 340px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ui .sheet-link {
+  margin-inline-end: 12px;
+  color: var(--link);
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+.ui .sheet-open {
+  display: inline-block;
+  max-width: 420px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+.sheet-actions {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-inline: 16px 12px;
+  background: inherit;
+  color: var(--link);
+  font-size: 14px;
+  opacity: 0;
+
+  :is(a, button):hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+tr:hover .sheet-actions,
+.sheet-actions:focus-within {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .sheet-actions {
+    position: static;
+    display: inline-flex;
+    padding-block: 0;
+    opacity: 1;
+  }
+}
+
+.sheet-buttons .text-button + .text-button {
+  margin-inline-start: 16px;
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 24px;
+  margin-bottom: 14px;
+
+  form {
+    flex: 1 1 220px;
+  }
+}
+
+.filter-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 8px 24px;
+  align-items: end;
+  margin-bottom: 18px;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+  margin-inline-start: auto;
+}
+
+@media (max-width: 1000px) {
+  .tray-body-sheet {
+    display: block;
+  }
+
+  .sheet-fill {
+    margin-inline: -20px;
+    overflow: auto hidden;
+
+    .sheet .sheet-id {
+      padding-inline-start: 20px;
+    }
+
+    .sheet thead .sheet-id {
+      padding-inline-start: 48px;
+    }
+  }
+
+  .ui .sheet .sheet-primary {
+    min-width: 200px;
+  }
+
+  .pager {
+    margin-inline-start: 0;
+  }
+}

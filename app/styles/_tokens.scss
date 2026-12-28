@@ -1,0 +1,76 @@
+@font-face {
+  font-family: "Mulish";
+  src: url("/assets/fonts/Mulish/Mulish.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
+html[data-view="lights-on"] {
+  --ground: #fff8f0;
+  --pane: #fff;
+  --ink: #021724;
+  --muted: #4b5e6a;
+  --line: #e8ddd0;
+  --accent: #41b3ff;
+  --on-accent: #021724;
+  --link: #00639e;
+  --chart: #0b84d8;
+  --danger: #a62a1c;
+  --mark: #fcca46;
+  --on-mark: #021724;
+  --build: #021724;
+  --build-ink: #fff8f0;
+  --build-muted: #a9bac5;
+  --build-line: #1d3646;
+  --build-accent: #41b3ff;
+  --build-button: #41b3ff;
+  --on-build-button: #021724;
+  --ring-top: #021724;
+  --ring-bottom: #41b3ff;
+  --shadow: rgba(2, 23, 36, 0.16);
+}
+
+html[data-view="dim"] {
+  --ground: #262626;
+  --pane: #2c2c2c;
+  --ink: #bdbdbd;
+  --muted: #9a9a9a;
+  --line: #3a3a3a;
+  --accent: #4a4a4a;
+  --on-accent: #dedede;
+  --link: #cfcfcf;
+  --chart: #a8a8a8;
+  --danger: #d3988f;
+  --mark: #3d3d3d;
+  --on-mark: #dedede;
+  --build: #191919;
+  --build-ink: #b5b5b5;
+  --build-muted: #8f8f8f;
+  --build-line: #333;
+  --build-accent: #c4c4c4;
+  --build-button: #3d3d3d;
+  --on-build-button: #dedede;
+  --ring-top: #8a8a8a;
+  --ring-bottom: #a0a0a0;
+  --shadow: rgba(0, 0, 0, 0.3);
+}
+
+html[data-view] {
+  --font: "Museo Sans", "museo-sans", "Mulish", sans-serif;
+  --font-code: Menlo, "DejaVu Sans Mono", Consolas, monospace;
+  --gutter: 64px;
+  --bs-body-bg: var(--ground);
+  --bs-body-color: var(--ink);
+}
+
+@media (max-width: 1000px) {
+  html[data-view] {
+    --gutter: 20px;
+  }
+}
+
+body {
+  overscroll-behavior: contain;
+  overflow-x: hidden;
+}

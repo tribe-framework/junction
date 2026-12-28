@@ -1,33 +1,30 @@
 import pageTitle from 'ember-page-title/helpers/page-title';
-import Full from '../components/logo/full.gjs';
 import { Input } from '@ember/component';
 import { on } from '@ember/modifier';
+import Full from '../components/logo/full.gjs';
 <template>
-  {{pageTitle "Auth"}}
+  {{pageTitle "Log in"}}
 
-  <main class="vh-100 w-100 d-flex align-items-center justify-content-center">
-    <div class="col-10 col-md-7 col-lg-4 col-xxl-3 text-center">
-      <Full @color="var(--bs-primary)" @width="360" />
+  <main class="ui entry">
+    <Full @color="var(--ink)" @width="240" />
 
-      <div class="form-floating my-5">
-        <Input
-          @type="password"
-          @value={{@controller.auth.inputPassword}}
-          class="form-control border-dark border border-1"
-          id="floatingPassword"
-          placeholder="Password"
-          @enter={{@controller.clickSubmitButton}}
-        />
-        <label for="floatingPassword">Password</label>
-      </div>
-
+    <form class="ask entry-form" {{on "submit" @controller.submit}}>
+      <label class="visually-hidden" for="password">Password</label>
+      <Input
+        id="password"
+        class="ask-input"
+        placeholder="Password"
+        autocomplete="current-password"
+        autofocus
+        @type="password"
+        @value={{@controller.auth.inputPassword}}
+      />
       <button
-        id="auth-submit-password-btn"
-        class="w-100 btn btn-lg btn-outline-primary"
-        {{on "click" @controller.auth.submitPassword}}
-        type="button"
-      >Sign in</button>
-    </div>
+        type="submit"
+        class="button"
+        disabled={{@controller.auth.isWorking}}
+      >Log in</button>
+    </form>
   </main>
 
   {{outlet}}

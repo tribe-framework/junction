@@ -1,110 +1,68 @@
 import Component from '@glimmer/component';
 import { action } from '@ember/object';
-import { tracked } from '@glimmer/tracking';
-import { later } from '@ember/runloop';
-import { Textarea } from '@ember/component';
-import { get, concat } from '@ember/helper';
-import htmlSafe from 'ember-cli-string-helpers/helpers/html-safe';
+import { get } from '@ember/helper';
 import { on } from '@ember/modifier';
+import { tracked } from '@glimmer/tracking';
+import { modifier } from 'ember-modifier';
 
-export default class InputFieldsTypeoutComponent extends Component {
-  @tracked t = null;
-  @tracked disabled = true;
+export default class TypeoutFieldComponent extends Component {
+  @tracked isEditing = false;
+  editor = null;
+
+  mount = modifier((element) => {
+    let isGone = false;
+    window.tinymce
+      .init({
+        target: element,
+        plugins: 'advlist link image lists',
+        license_key: 'gpl',
+      })
+      .then(([editor]) => {
+        if (isGone) editor?.remove();
+        else this.editor = editor;
+      });
+    return () => {
+      isGone = true;
+      this.editor?.remove();
+      this.editor = null;
+    };
+  });
 
   @action
-  initTypeout() {
-    this.disabled = false;
-    this.t = null;
-
-    later(
-      this,
-      () => {
-        this.t = tinymce.init({
-          selector:
-            'textarea#' +
-            this.args.type.slug +
-            '-' +
-            this.args.module.input_slug +
-            '-' +
-            this.args.id,
-          plugins: 'advlist link image lists',
-          license_key: 'gpl',
-        });
-        this.t = this.t;
-      },
-      300,
-    );
+  edit() {
+    this.isEditing = true;
   }
 
   @action
-  saveTypeout() {
-    this.args.mutObjectModuleValue(
-      this.args.module.input_slug,
-      tinymce
-        .get(
-          this.args.type.slug +
-            '-' +
-            this.args.module.input_slug +
-            '-' +
-            this.args.id,
-        )
-        .getContent(),
-    );
-
-    later(
-      this,
-      () => {
-        this.disabled = true;
-      },
-      300,
-    );
+  keep() {
+    this.args.onChange(this.args.field.input_slug, this.editor.getContent());
+    this.isEditing = false;
   }
+
   <template>
-    <div class="mb-3">
-      {{#if this.disabled}}
-        <Textarea
-          disabled="disabled"
-          @value={{get @object @module.input_slug}}
-          class="form-control"
-          placeholder={{@module.input_placeholder}}
-        />
-      {{else}}
-        <Textarea
-          id={{concat @type.slug "-" @module.input_slug "-" @id}}
-          @value={{get @object @module.input_slug}}
-          class="form-control"
-          placeholder={{@module.input_placeholder}}
-          autocomplete="off"
-        />
-      {{/if}}
-
-      <div
-        class="form-text text-end d-flex align-items-center justify-content-end"
-      >
-        <span class="me-2">{{if
-            @module.input_placeholder
-            @module.input_placeholder
-            (concat "Enter " @module.input_slug)
-          }}
-          {{if
-            @module.input_required
-            (htmlSafe '<span class="text-danger">*</span>')
-          }}</span>
-
-        {{#if this.disabled}}
-          <button
-            class="btn btn-sm btn-outline-primary"
-            type="button"
-            {{on "click" this.initTypeout}}
-          >Edit (Typeout)</button>
-        {{else}}
-          <button
-            class="btn btn-sm btn-secondary"
-            type="button"
-            {{on "click" this.saveTypeout}}
-          >Save changes</button>
-        {{/if}}
-      </div>
-    </div>
+    {{#if this.isEditing}}
+      <textarea id={{@inputId}} class="field" {{this.mount}}>{{get
+          @values
+          @field.input_slug
+        }}</textarea>
+      <button
+        type="button"
+        class="text-button link"
+        {{on "click" this.keep}}
+      >Keep this text</button>
+    {{else}}
+      <textarea
+        id={{@inputId}}
+        class="field"
+        rows="3"
+        disabled
+        value={{get @values @field.input_slug}}
+      ></textarea>
+      <button
+        type="button"
+        class="text-button link"
+        {{on "click" this.edit}}
+      >Edit the text</button>
+    {{/if}}
   </template>
 }

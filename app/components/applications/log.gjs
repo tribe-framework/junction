@@ -18,6 +18,9 @@ export default class ApplicationsLogComponent extends Component {
   constructor(owner, args) {
     super(owner, args);
     this.applications.attach();
+    if (args.stream) {
+      Promise.resolve().then(() => this.applications.follow(args.stream));
+    }
   }
 
   willDestroy() {
@@ -38,35 +41,27 @@ export default class ApplicationsLogComponent extends Component {
 
   <template>
     {{#if this.applications.errorMessage}}
-      <div
-        class="alert alert-danger d-flex align-items-center justify-content-between my-2"
-      >
-        <span>{{this.applications.errorMessage}}</span>
+      <p class="notice notice-danger">
+        {{this.applications.errorMessage}}
         <button
           type="button"
-          class="btn-close"
-          aria-label="Close"
+          class="text-button"
           {{on "click" this.applications.dismissError}}
-        ></button>
-      </div>
+        >Dismiss</button>
+      </p>
     {{/if}}
 
-    {{#if this.applications.isLogOpen}}
-      <div class="card my-2">
-        <div
-          class="card-header py-1 d-flex align-items-center justify-content-between gap-2"
-        >
-          <span class="small fw-bold">
-            {{#if this.isWorking}}
-              <i class="fa-solid fa-spinner fa-spin"></i>
-            {{else if (eq this.applications.logOwner.state "success")}}
-              <i class="fa-solid fa-circle-check text-success"></i>
-            {{else if this.applications.logOwner.error}}
-              <i class="fa-solid fa-circle-xmark text-danger"></i>
-            {{/if}}
-            {{this.title}}
-          </span>
-          <span class="d-flex align-items-center gap-2">
+    {{#if (and this.applications.isLogOpen this.applications.logOwner)}}
+      <section class="log" aria-label="Log">
+        <div class="log-head">
+          <span role="status">{{this.title}}{{if
+              this.isWorking
+              ", in progress"
+            }}{{if
+              (eq this.applications.logOwner.state "success")
+              ", done"
+            }}{{if this.applications.logOwner.error ", failed"}}</span>
+          <div class="choices">
             {{#if
               (and
                 (eq this.applications.stream "job")
@@ -75,49 +70,39 @@ export default class ApplicationsLogComponent extends Component {
             }}
               <button
                 type="button"
-                class="btn btn-sm btn-outline-danger py-0"
+                class="choice choice-danger"
                 {{on "click" this.applications.cancelJob}}
               >Cancel</button>
             {{/if}}
             <button
               type="button"
-              class="btn btn-sm py-0
-                {{if
-                  (eq this.applications.stream 'job')
-                  'btn-secondary'
-                  'btn-outline-secondary'
-                }}"
+              class="choice"
+              aria-pressed="{{eq this.applications.stream 'job'}}"
               {{on "click" (fn this.applications.follow "job")}}
             >Job</button>
             <button
               type="button"
-              class="btn btn-sm py-0
-                {{if
-                  (eq this.applications.stream 'serve')
-                  'btn-secondary'
-                  'btn-outline-secondary'
-                }}"
+              class="choice"
+              aria-pressed="{{eq this.applications.stream 'serve'}}"
               {{on "click" (fn this.applications.follow "serve")}}
             >Dev server</button>
             <button
               type="button"
-              class="btn-close"
-              aria-label="Close"
+              class="choice"
               {{on "click" this.applications.closeLog}}
-            ></button>
-          </span>
+            >Close</button>
+          </div>
         </div>
         {{#if this.applications.logOwner.error}}
-          <div class="alert alert-danger rounded-0 mb-0 py-1 small">
-            {{this.applications.logOwner.error}}
-          </div>
+          <p
+            class="notice notice-danger"
+          >{{this.applications.logOwner.error}}</p>
         {{/if}}
         <pre
-          class="small bg-body-tertiary p-2 mb-0"
-          style="height:220px; white-space:pre-wrap"
+          class="output"
           {{followTail this.applications.log}}
         >{{this.applications.log}}</pre>
-      </div>
+      </section>
     {{/if}}
   </template>
 }

@@ -88,10 +88,7 @@ export default class ApplicationsDropzoneComponent extends Component {
 
   <template>
     {{#if this.applications.isUploading}}
-      <div
-        class="text-center p-5 border border-2"
-        style="border-style:dashed !important"
-      >
+      <div class="dropzone" role="status">
         {{#if this.applications.isPacking}}
           Packing the folder
         {{else}}
@@ -100,39 +97,35 @@ export default class ApplicationsDropzoneComponent extends Component {
       </div>
     {{else}}
       <div
-        class="text-center p-4 border border-2
-          {{if this.isDragging 'border-primary text-primary'}}"
-        style="border-style:dashed !important"
+        class="dropzone {{if this.isDragging 'dropzone-active'}}"
         {{on "dragover" this.dragOver}}
         {{on "dragleave" this.dragLeave}}
         {{on "drop" this.drop}}
       >
-        <div class="fs-5 mb-3">Drop
-          {{@label}}
-          or
-          <code>.zip</code>
-          here</div>
-        <label class="btn btn-sm btn-outline-secondary">
-          Select folder
-          <input
-            type="file"
-            class="d-none"
-            webkitdirectory
-            disabled={{this.applications.isLocked}}
-            {{on "change" this.pickFolder}}
-          />
-        </label>
-        <label class="btn btn-sm btn-outline-secondary">
-          Select zip file
-          <input
-            type="file"
-            class="d-none"
-            accept=".zip"
-            disabled={{this.applications.isLocked}}
-            {{on "change" this.pickZip}}
-          />
-        </label>
-        <div class="small text-muted mt-3"><code>node_modules</code>,
+        <div>Drop {{@label}} or a <code>.zip</code> file here</div>
+        <div class="actions">
+          <label class="button button-quiet">
+            Select folder
+            <input
+              type="file"
+              class="visually-hidden"
+              webkitdirectory
+              disabled={{this.applications.isLocked}}
+              {{on "change" this.pickFolder}}
+            />
+          </label>
+          <label class="button button-quiet">
+            Select zip file
+            <input
+              type="file"
+              class="visually-hidden"
+              accept=".zip"
+              disabled={{this.applications.isLocked}}
+              {{on "change" this.pickZip}}
+            />
+          </label>
+        </div>
+        <div class="muted"><code>node_modules</code>,
           <code>dist</code>
           and
           <code>.git</code>

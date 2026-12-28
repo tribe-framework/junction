@@ -243,7 +243,7 @@ export default class ApplicationsService extends Service {
   deploy(site) {
     if (
       !confirm(
-        `Build ${site.slot.name} and publish it to ${site.domain ?? site.target}? The current site is kept as a previous version in Dist Uploads.`,
+        `Build ${site.slot.name} and publish it to ${site.domain ?? site.target}? The current site is kept as a previous version in Deploy.`,
       )
     )
       return;

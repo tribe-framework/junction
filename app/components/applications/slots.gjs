@@ -2,49 +2,48 @@ import Component from '@glimmer/component';
 import { service } from '@ember/service';
 import { on } from '@ember/modifier';
 import { fn } from '@ember/helper';
+import TrayPage from '../tray/page.gjs';
 import Custom from './custom.gjs';
-import Slot from './slot.gjs';
-import Log from './log.gjs';
 import Download from './download.gjs';
+import Log from './log.gjs';
+import Slot from './slot.gjs';
 
 export default class ApplicationsSlotsComponent extends Component {
   @service applications;
 
   <template>
-    <Log />
+    <TrayPage @kind="Applications on this server" @title="Code">
+      <Log />
 
-    {{#if this.applications.status}}
-      <div class="row g-3 mt-1">
+      {{#if this.applications.status}}
         {{#each this.applications.sites key="target" as |site|}}
-          <div class="col-lg-6"><Slot @site={{site}} /></div>
+          <Slot @site={{site}} />
         {{/each}}
-      </div>
 
-      {{#if this.applications.status.unassigned.length}}
-        <div class="card mt-3">
-          <div class="card-header fw-bold">Not in use</div>
-          <ul class="list-group list-group-flush">
+        <Custom />
+
+        {{#if this.applications.status.unassigned.length}}
+          <section class="block">
+            <h2 class="section-title">Not in use</h2>
             {{#each this.applications.status.unassigned as |name|}}
-              <li
-                class="list-group-item d-flex align-items-center justify-content-between"
-              >
-                <span class="font-monospace">applications/{{name}}</span>
-                <span class="d-flex align-items-center gap-2">
+              <div class="row">
+                <span class="row-title mono">applications/{{name}}</span>
+                <span class="actions">
                   <Download @name={{name}} />
                   <button
                     type="button"
-                    class="btn btn-sm btn-outline-danger"
+                    class="text-button danger"
                     disabled={{this.applications.isBusy}}
                     {{on "click" (fn this.applications.remove name)}}
                   >Delete</button>
                 </span>
-              </li>
+              </div>
             {{/each}}
-          </ul>
-        </div>
+          </section>
+        {{/if}}
+      {{else}}
+        <p class="muted">Loading</p>
       {{/if}}
-
-      <Custom />
-    {{/if}}
+    </TrayPage>
   </template>
 }

@@ -1,108 +1,60 @@
-import Service from '@ember/service';
+import Service, { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
-import { later } from '@ember/runloop';
-import { service } from '@ember/service';
-import { Modal } from 'bootstrap';
+import { SYSTEM_TYPES } from './types.js';
 
 export const BLUEPRINT_GUIDE_URL =
   'https://raw.githubusercontent.com/tribe-framework/types.json/refs/heads/master/README.md';
 
-export const JUNCTION_TYPES = [
-  'file_record',
-  'blueprint_record',
-  'deleted_record',
-  'apikey_record',
-  'platform_record',
-];
+function downloadJson(data, name) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(
+    new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
+  );
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+}
+
+const stamp = () => Math.floor(Date.now() / 1000);
 
 export default class BlueprintsService extends Service {
-  @service colormodes;
   @service types;
   @service store;
-  @service type;
-  @service auth;
 
   @tracked myBlueprints = [];
+  @tracked isWorking = false;
 
   @action
-  async downloadCurrentBlueprint() {
-    this.type.loadingSearchResults = true;
-
-    let j = this.types.json.modules;
-
-    var types_json = [];
-    Object.entries(j).forEach((v) => {
-      let type_slug = v[0];
-      let type_obj = v[1];
-
-      if (
-        type_slug != 'deleted_record' &&
-        type_slug != 'platform_record' &&
-        type_slug != 'blueprint_record' &&
-        type_slug != 'file_record' &&
-        type_slug != 'apikey_record'
-      ) {
-        types_json[type_slug] = type_obj;
-      }
-    });
-
-    later(
-      this,
-      () => {
-        const jsonString = JSON.stringify(
-          Object.fromEntries(Object.entries(types_json)),
-          null,
-          2,
-        );
-
-        const blob = new Blob([jsonString], { type: 'application/json' });
-        let t = Math.floor(new Date().getTime() / 1000);
-
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = 'Blueprint-' + t + '.types.json';
-
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-
-        this.type.loadingSearchResults = false;
-      },
-      1000,
+  downloadCurrent() {
+    downloadJson(
+      Object.fromEntries(
+        Object.entries(this.types.json.modules).filter(
+          ([slug]) => !SYSTEM_TYPES.includes(slug),
+        ),
+      ),
+      `Blueprint-${stamp()}.types.json`,
     );
   }
 
   @action
-  async downloadCurrentSimplifiedBlueprint() {
-    this.type.loadingSearchResults = true;
-
-    let types_json = this.types.simplifiedJson;
-
-    later(
-      this,
-      () => {
-        const jsonString = JSON.stringify(
-          Object.fromEntries(Object.entries(types_json)),
-          null,
-          2,
-        );
-
-        const blob = new Blob([jsonString], { type: 'application/json' });
-        let t = Math.floor(new Date().getTime() / 1000);
-
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = 'Blueprint-' + t + '.simplified-types.json';
-
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-
-        this.type.loadingSearchResults = false;
-      },
-      1000,
+  downloadSimplified() {
+    downloadJson(
+      this.types.simplifiedJson,
+      `Blueprint-${stamp()}.simplified-types.json`,
     );
+  }
+
+  @action
+  download(record) {
+    try {
+      downloadJson(
+        this.parseBlueprint(record.modules.blueprint),
+        `${record.modules.slug ?? 'Blueprint'}.types.json`,
+      );
+    } catch (error) {
+      alert(error.message);
+    }
   }
 
   parseBlueprint(input) {
@@ -122,11 +74,12 @@ export default class BlueprintsService extends Service {
 
     const types = {};
     Object.entries(parsed).forEach(([slug, definition]) => {
-      if (JUNCTION_TYPES.includes(slug)) return;
+      if (SYSTEM_TYPES.includes(slug)) return;
 
       if (slug === 'webapp') {
-        const { total_objects, size_in_gb, ...webapp } = definition ?? {};
-        types.webapp = webapp;
+        types.webapp = { ...definition };
+        delete types.webapp.total_objects;
+        delete types.webapp.size_in_gb;
         return;
       }
 
@@ -138,8 +91,8 @@ export default class BlueprintsService extends Service {
         throw new Error(`Track "${slug}" has no modules array.`);
       }
 
-      const { total_objects, ...track } = definition;
-      types[slug] = track;
+      types[slug] = { ...definition };
+      delete types[slug].total_objects;
     });
 
     if (!Object.keys(types).some((slug) => slug !== 'webapp')) {
@@ -178,10 +131,17 @@ export default class BlueprintsService extends Service {
       return;
     }
 
-    this.type.loadingSearchResults = true;
+    if (
+      !confirm(
+        `Use ${blueprint.modules.title}? Its tracks replace the current tracks. Saved objects are not deleted.`,
+      )
+    )
+      return;
 
-    const { total_objects, size_in_gb, ...webapp } =
-      this.types.json.modules.webapp ?? {};
+    this.isWorking = true;
+    const webapp = { ...this.types.webapp };
+    delete webapp.total_objects;
+    delete webapp.size_in_gb;
     types.webapp = webapp;
 
     blueprint.modules = {
@@ -196,24 +156,17 @@ export default class BlueprintsService extends Service {
 
   @action
   async clearBlueprint() {
-    var userResponse = confirm(
-      'Are you sure you want to clear the blueprint? This will remove all your tracks. This does not affect the data saved. You can undo this step.',
-    );
-
-    if (userResponse) {
-      this.type.loadingSearchResults = true;
-
-      var types_json = [];
-      Object.entries(this.types.json.modules).forEach((v) => {
-        if (v[0] === 'webapp') types_json['webapp'] = v[1];
-      });
-
-      types_json['webapp']['project_description'] = '';
-
-      this.types.json.modules = { ...Object.assign({}, types_json) };
-      await this.types.json.save();
-      window.location.href = '/';
-    }
+    if (
+      !confirm(
+        'Reset the blueprint? This removes all your tracks. Saved objects are not deleted. You can undo this step.',
+      )
+    )
+      return;
+    this.isWorking = true;
+    await this.types.save({
+      webapp: { ...this.types.webapp, project_description: '' },
+    });
+    window.location.href = '/';
   }
 
   @action

@@ -1,94 +1,59 @@
 import Route from '@ember/routing/route';
 import { service } from '@ember/service';
-import { later } from '@ember/runloop';
-import { action } from '@ember/object';
-import { tracked } from '@glimmer/tracking';
-import * as bootstrap from 'bootstrap';
+
+const OPEN_ROUTES = ['auth', 'public'];
 
 export default class ApplicationRoute extends Route {
+  @service auth;
+  @service blueprints;
+  @service lights;
+  @service router;
   @service store;
   @service types;
-  @service type;
-  @service auth;
-  @service router;
-  @service blueprints;
 
-  @tracked currentRouteName = window.location.pathname.split('/')[1];
-  @tracked currentSlugName = window.location.pathname.split('/')[2];
-
-  async beforeModel() {
-    this.auth.goToRouteAfterLogin = this.currentRouteName
-      ? this.currentRouteName == 'track'
-        ? 'type'
-        : this.currentRouteName
-      : 'index';
-    this.auth.goToSlugAfterLogin = this.currentSlugName;
-
-    const needsLogin =
-      this.auth.goToRouteAfterLogin != 'auth' &&
-      this.auth.goToRouteAfterLogin != 'public';
-
-    const isLoggedIn = needsLogin ? await this.auth.checkIfLoggedIn() : false;
+  async beforeModel(transition) {
+    this.lights.apply();
+    const needsLogin = !OPEN_ROUTES.includes(transition.to?.name);
+    const isLoggedIn = needsLogin && (await this.auth.checkIfLoggedIn());
 
     await this.types.fetchAgain();
 
     if (needsLogin && !isLoggedIn) {
+      const { pathname, search } = window.location;
+      this.auth.returnPath = pathname + search;
       this.router.transitionTo('auth');
     } else if (isLoggedIn) {
       await this.blueprints.getBlueprints();
     }
   }
 
-  async model() {
-    return await this.store.findRecord('webapp', '0', {
+  model() {
+    return this.store.findRecord('webapp', '0', {
       include: ['total_objects'],
       backgroundReload: false,
     });
   }
 
-  @action
-  didTransition() {
-    later(
-      this,
-      () => {
-        if (this.router.currentRouteName != 'type')
-          this.type.loadingSearchResults = false;
-      },
-      300,
+  afterModel(webapp) {
+    const linked = Object.values(webapp.modules)
+      .flatMap((type) => type.modules ?? [])
+      .filter(
+        (field) =>
+          ['select', 'key-value-pair'].includes(field.input_type) &&
+          field.input_slug !== 'content_privacy',
+      )
+      .map((field) => this.types.linkedTypeOf(field))
+      .filter(Boolean);
+
+    new Set(linked).forEach((slug) =>
+      this.store
+        .query(slug, {
+          show_public_objects_only: false,
+          page: { limit: -1 },
+        })
+        .catch(() => {}),
     );
-  }
 
-  @action
-  willTransition() {
-    this.type.loadingSearchResults = true;
-  }
-
-  afterModel(data) {
-    Object.entries(data.modules).forEach(([key, tp]) => {
-      if (key != 'webapp') {
-        tp.modules.forEach((e) => {
-          if (
-            e.input_slug != 'content_privacy' &&
-            (e.input_type == 'select' || e.input_type == 'key-value-pair') &&
-            (Object.keys(data.modules).includes(e.input_slug) ||
-              Object.keys(data.modules).includes(e.linked_type))
-          ) {
-            if (Object.keys(data.modules).includes(e.input_slug)) {
-              let vvv = this.store.query(e.input_slug, {
-                show_public_objects_only: false,
-                page: { limit: -1 },
-              });
-            } else if (Object.keys(data.modules).includes(e.linked_type)) {
-              let vvv = this.store.query(e.linked_type, {
-                show_public_objects_only: false,
-                page: { limit: -1 },
-              });
-            }
-          }
-        });
-      }
-    });
-
-    document.querySelector('#loadingHTML').classList.add('d-none');
+    document.querySelector('#loadingHTML')?.classList.add('d-none');
   }
 }

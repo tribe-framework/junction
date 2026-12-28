@@ -1,116 +1,78 @@
 import pageTitle from 'ember-page-title/helpers/page-title';
-import didInsert from '../modifiers/did-insert.js';
-import Header from '../components/header.gjs';
 import { on } from '@ember/modifier';
-import Arrows from '../components/logo/arrows.gjs';
+import fileUrl from '../helpers/file-url.js';
 import Wordmark from '../components/logo/wordmark.gjs';
+import ObjectEditor from '../components/object/editor.gjs';
+
+const buttonText = (track) =>
+  track.public_form.button_text || `New ${track.name}`;
+
 <template>
-  {{pageTitle "Public"}}
+  {{pageTitle "Form"}}
 
-  <div class="d-none" {{didInsert @controller.initType}}></div>
+  {{#if @model.public_form.is_live}}
+    <div class="ui public">
+      <header class="gutter header">
+        <Wordmark @width="140" @color="var(--ink)" />
+        <nav class="header-nav" aria-label="Display">
+          <button
+            type="button"
+            class="text-button"
+            aria-pressed="{{@controller.lights.isDim}}"
+            {{on "click" @controller.lights.toggle}}
+          >{{if @controller.lights.isDim "Lights on" "Dim"}}</button>
+        </nav>
+      </header>
 
-  {{#if @controller.type.currentType.public_form.is_live}}
+      <main class="gutter public-main">
+        {{#if @model.public_form.cover_url}}
+          <img
+            class="public-cover"
+            src={{fileUrl @model.public_form.cover_url}}
+            alt=""
+          />
+        {{/if}}
 
-    <Header @webapp={{@model.modules.webapp}} @public={{true}} />
-
-    <div class="px-2">
-
-      <main class="flex-shrink-0 page a4 d2" style="min-height:75vh">
-
-        <div class="container mx-auto text-center my-5">
-
-          {{#if @controller.type.currentType.public_form.cover_url}}
-            <img
-              src="{{@controller.type.currentType.public_form.cover_url}}"
-              class="img-fluid mx-auto rounded-5"
-            />
+        {{#if @controller.isSent}}
+          <p class="public-lead" role="status">{{if
+              @model.public_form.thankyou_text
+              @model.public_form.thankyou_text
+              "Your response is saved."
+            }}</p>
+        {{else}}
+          {{#if @model.public_form.title}}
+            <h1 class="title">{{@model.public_form.title}}</h1>
           {{/if}}
-
-          {{#if @controller.object.currentObject.id}}
-
-            <div
-              class="col-lg-6 mx-auto p-5 my-5 text-center text-muted bg-body border border-dashed rounded-5 bg-success"
-            >
-              <div class="text-center mb-3"><i
-                  class="fa-solid fa-circle-check fa-5x text-success"
-                ></i></div>
-              <p class="fs-5 display-6">
-                {{@controller.type.currentType.public_form.thankyou_text}}
-              </p>
-            </div>
-
-          {{else}}
-
-            {{#if @controller.type.currentType.public_form.title}}
-              <h1
-                class="my-5 text-primary"
-              >{{@controller.type.currentType.public_form.title}}</h1>
-            {{/if}}
-
-            {{#if @controller.type.currentType.public_form.description}}
-              <p
-                class="col-lg-6 mx-auto fs-5 display-6"
-              >{{@controller.type.currentType.public_form.description}}</p>
-            {{/if}}
-
-            {{#unless @controller.type.currentType.readonly}}
-              {{#if @controller.type.currentType.public_form.button_text}}
-                <div
-                  class="d-flex align-items-center justify-content-center my-5"
-                >
-                  <button
-                    {{on "click" @controller.openNewModal}}
-                    type="button"
-                    style="letter-spacing:1.4px"
-                    class="text-uppercase fw-bolder btn btn-primary btn-lg"
-                  >{{@controller.type.currentType.public_form.button_text}}
-                    <Arrows @width="42" @color="#000" /></button>
-                </div>
-              {{else}}
-                <div
-                  class="d-flex align-items-center justify-content-center my-5"
-                >
-                  <button
-                    {{on "click" @controller.openNewModal}}
-                    type="button"
-                    style="letter-spacing:1.4px"
-                    class="text-uppercase fw-bolder btn btn-primary btn-lg"
-                  >New
-                    {{@controller.type.currentType.name}}
-                    <Arrows @width="42" @color="#000" /></button>
-                </div>
-              {{/if}}
-            {{/unless}}
-
+          {{#if @model.public_form.description}}
+            <p class="public-lead">{{@model.public_form.description}}</p>
           {{/if}}
-
-          <div class="my-5">
-            <div class="col-lg-5 mx-auto mt-5 py-5 text-center">
-              <img
-                src="https://junction.express/assets/img/auth.png"
-                class="img-fluid"
-                width="180"
+          {{#unless @model.readonly}}
+            {{#if @controller.isFilling}}
+              <ObjectEditor
+                @type={{@model.slug}}
+                @record={{null}}
+                @onSaved={{@controller.finish}}
               />
-            </div>
-            <a
-              href="https://junction.express"
-              target="new"
-              class="col-3 col-md-2 col-lg-1 d-block mx-auto text-center text-decoration-none"
-            >
-              <div
-                class="smaller text-uppercase text-{{@controller.colormodes.inverseMode}}"
-                style="font-size:0.64em"
-              >Powered by</div>
-              <Wordmark @color="var(--bs-primary)" />
-            </a>
-          </div>
-
-        </div>
-
+            {{else}}
+              <button
+                type="button"
+                class="button"
+                {{on "click" @controller.fill}}
+              >{{buttonText @model}}</button>
+            {{/if}}
+          {{/unless}}
+        {{/if}}
       </main>
 
+      <footer class="gutter public-foot">
+        <a
+          class="muted"
+          href="https://junction.express"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Powered by <Wordmark @width="92" @color="currentColor" /></a>
+      </footer>
     </div>
-
   {{/if}}
 
   {{outlet}}

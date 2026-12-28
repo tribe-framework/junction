@@ -30,36 +30,29 @@ export default class ApplicationsCustomComponent extends Component {
   }
 
   <template>
-    <div class="card mt-3">
-      <div
-        class="card-body d-flex align-items-center justify-content-between flex-wrap gap-2"
-      >
-        <span><span class="fw-bold">custom</span>
-          <span class="small text-muted ms-2">Served by Tribe at /custom/</span></span>
-        <span class="d-flex align-items-center gap-2">
-          <button
-            type="button"
-            class="btn btn-sm btn-link p-0"
-            {{on "click" this.toggleReplace}}
-          >{{if this.isReplacing "Keep current" "Replace"}}</button>
-          <Download @name="custom" />
-          <LinkTo
-            class="btn btn-sm btn-outline-primary"
-            @route="code"
-            @model="custom"
-          >Edit code</LinkTo>
-        </span>
+    <section class="block">
+      <div class="block-head">
+        <h2 class="section-title">custom
+          <span class="muted">Served by Tribe at /custom/</span></h2>
+        <button
+          type="button"
+          class="text-button"
+          {{on "click" this.toggleReplace}}
+        >{{if this.isReplacing "Keep current" "Replace"}}</button>
       </div>
       {{#if this.isReplacing}}
-        <div class="card-body pt-0">
-          <Dropzone @label="the custom folder" @onFile={{this.send}} />
-          <div class="form-text">If
-            <code>composer.json</code>
-            changed, run
-            <code>docker compose restart php_tribe</code>
-            on the host after the upload.</div>
+        <Dropzone @label="the custom folder" @onFile={{this.send}} />
+        <p class="muted">If
+          <code>composer.json</code>
+          changed, run
+          <code>docker compose restart php_tribe</code>
+          on the host after the upload.</p>
+      {{else}}
+        <div class="actions">
+          <LinkTo class="button" @route="code" @model="custom">Edit code</LinkTo>
+          <Download @name="custom" />
         </div>
       {{/if}}
-    </div>
+    </section>
   </template>
 }

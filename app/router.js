@@ -8,14 +8,44 @@ export default class Router extends EmberRouter {
 
 Router.map(function () {
   this.route('auth');
-  this.route('type', { path: '/track/:slug' });
-  this.route('search');
   this.route('public', { path: '/public/form/:slug' });
-  this.route('docs');
-  this.route('dist');
-  this.route('threads');
-  this.route('applications');
   this.route('code', { path: '/code/:workspace' });
-  this.route('git');
-  this.route('access');
+
+  this.route('desk', { path: '/' }, function () {
+    this.route('analytics');
+    this.route('docs');
+
+    this.route('blueprint');
+    this.route('new-track', { path: '/blueprint/new' });
+    this.route('paste-blueprint', { path: '/blueprint/paste' });
+
+    this.route('applications');
+    this.route('serve');
+    this.route('deploy');
+    this.route('git');
+    this.route('addresses');
+    this.route('threads');
+    this.route('versions');
+    this.route('settings');
+
+    this.route('track', { path: '/track/:slug' }, function () {
+      this.route('selection');
+      this.route('fields');
+      this.route('new-field');
+      this.route('field', { path: '/field/:field' });
+      this.route('form');
+      this.route('csv');
+      this.route('duplicates');
+      this.route('api');
+      this.route('settings');
+    });
+
+    this.route('new-object', { path: '/object/new' });
+    this.route('object', { path: '/object/:type/:id' });
+    this.route('object-json', { path: '/object/:type/:id/json' });
+
+    this.route('search');
+    this.route('dist');
+    this.route('access');
+  });
 });

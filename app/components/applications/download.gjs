@@ -10,16 +10,13 @@ export default class ApplicationsDownloadComponent extends Component {
   <template>
     <button
       type="button"
-      class="btn btn-sm btn-outline-secondary"
+      class="text-button"
       disabled={{this.applications.downloading}}
       {{on "click" (fn this.applications.download @name)}}
-    >
-      {{#if (eq this.applications.downloading @name)}}
-        <i class="fa-solid fa-spinner fa-spin"></i>
-      {{else}}
-        <i class="fa-solid fa-download"></i>
-      {{/if}}
-      Download zip
-    </button>
+    >{{if
+        (eq this.applications.downloading @name)
+        "Downloading"
+        "Download zip"
+      }}</button>
   </template>
 }

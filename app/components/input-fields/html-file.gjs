@@ -4,13 +4,12 @@ const extensions = ['html', 'htm'];
 
 <template>
   <SingleFile
-    @mutObjectModuleValue={{@mutObjectModuleValue}}
+    @field={{@field}}
     @type={{@type}}
-    @module={{@module}}
     @id={{@id}}
-    @object={{@object}}
+    @inputId={{@inputId}}
+    @values={{@values}}
+    @onChange={{@onChange}}
     @extensions={{extensions}}
-    @icon="fa-file-code"
-    @label="HTML file"
   />
 </template>

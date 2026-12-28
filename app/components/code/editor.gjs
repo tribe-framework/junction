@@ -12,12 +12,13 @@ import eq from 'ember-truth-helpers/helpers/eq';
 import not from 'ember-truth-helpers/helpers/not';
 import Tree from './tree.gjs';
 import Results from './results.gjs';
-import Controls from '../applications/controls.gjs';
 import Log from '../applications/log.gjs';
+import RunButtons from '../applications/run-buttons.gjs';
 import CodeMirror, {
   loadCodeMirror,
   loadLanguage,
 } from '../../utils/code-mirror.js';
+import { rememberFile } from '../../utils/recent-files.js';
 
 const FONT_SIZE_KEY = 'junction_code_font_size';
 const WRAP_KEY = 'junction_code_wrap';
@@ -154,7 +155,7 @@ export default class CodeEditorComponent extends Component {
 
   get fontStyle() {
     return htmlSafe(
-      `--code-font-size:${this.fontSize}px; height:calc(100vh - 62px); min-height:520px`,
+      `--code-font-size:${this.fontSize}px; height:calc(100vh - 80px); min-height:520px`,
     );
   }
 
@@ -383,6 +384,7 @@ export default class CodeEditorComponent extends Component {
       }
     }
     this.selected = path;
+    rememberFile(this.args.workspace, path);
     this.show(path);
   }
 
@@ -514,41 +516,39 @@ export default class CodeEditorComponent extends Component {
 
   <template>
     <div
-      class="code-root d-flex flex-column pb-2 bg-body
+      class="code-root d-flex flex-column pb-2
         {{if this.isExpandedPane 'code-expanded'}}"
       style={{this.fontStyle}}
       {{this.holdRoot}}
     >
-      <div
-        class="d-flex align-items-start justify-content-between flex-wrap gap-2 py-2"
-      >
-        <ul class="nav nav-pills">
+      <div class="ui code-head">
+        <nav class="choices" aria-label="Workspace">
           {{#each this.workspaces as |name|}}
-            <li class="nav-item">
-              <LinkTo class="nav-link py-1" @route="code" @model={{name}}>
-                {{name}}
-              </LinkTo>
-            </li>
+            <LinkTo
+              class="choice"
+              @route="code"
+              @model={{name}}
+            >{{name}}</LinkTo>
           {{/each}}
-        </ul>
+        </nav>
 
-        <div class="d-flex align-items-start gap-2 flex-wrap">
+        <div class="actions">
           <button
             type="button"
-            class="btn btn-sm btn-outline-primary"
+            class="button button-quiet"
             disabled={{not this.activeTab.dirty}}
             {{on "click" this.save}}
           >{{if this.isSaving "Saving" "Save"}}</button>
           {{#if this.customUrl}}
             <a
-              class="btn btn-sm btn-outline-success"
+              class="button button-quiet"
               href={{this.customUrl}}
               target="_blank"
               rel="noopener noreferrer"
             >Open</a>
           {{/if}}
           {{#if this.site}}
-            <div><Controls
+            <div><RunButtons
                 @site={{this.site}}
                 @beforeRun={{this.saveAll}}
               /></div>
@@ -557,17 +557,14 @@ export default class CodeEditorComponent extends Component {
       </div>
 
       {{#if this.errorMessage}}
-        <div
-          class="alert alert-danger d-flex align-items-center justify-content-between py-2 my-2"
-        >
-          <span>{{this.errorMessage}}</span>
+        <p class="ui notice notice-danger">
+          {{this.errorMessage}}
           <button
             type="button"
-            class="btn-close"
-            aria-label="Close"
+            class="text-button"
             {{on "click" this.dismissError}}
-          ></button>
-        </div>
+          >Dismiss</button>
+        </p>
       {{/if}}
 
       <div
@@ -772,7 +769,7 @@ export default class CodeEditorComponent extends Component {
         </div>
       </div>
 
-      <Log />
+      <div class="ui"><Log /></div>
     </div>
   </template>
 }

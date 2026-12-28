@@ -1,0 +1,276 @@
+.tray {
+  position: fixed;
+  z-index: 5;
+  inset: 0 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  width: 70vw;
+  border-inline-start: 1px solid var(--line);
+  background: var(--pane);
+  box-shadow: -24px 0 60px var(--shadow);
+
+  &[hidden] {
+    display: none;
+  }
+
+  &:focus {
+    outline: 0;
+  }
+}
+
+.tray-wide {
+  width: 100vw;
+}
+
+.tray-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 24px;
+  padding: 18px 44px 0;
+}
+
+.trail {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  min-width: 0;
+}
+
+.ui .trail .text-button::first-letter {
+  text-transform: uppercase;
+}
+
+.tray-body {
+  flex: 1;
+  min-height: 0;
+  padding: 12px 44px 28px;
+  overflow: auto;
+
+  > p,
+  > .actions {
+    margin-block: 12px;
+  }
+}
+
+.tray-body-sheet {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0;
+}
+
+.tray-head {
+  flex: none;
+  margin-bottom: 18px;
+
+  > .muted::first-letter {
+    text-transform: uppercase;
+  }
+
+  .choices {
+    margin-top: 10px;
+  }
+}
+
+.tray-foot {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  padding: 16px 44px 20px;
+  border-top: 1px solid var(--line);
+}
+
+.tray-foot .segments {
+  flex-basis: 100%;
+}
+
+.segments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ui .segment {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  font-size: 15px;
+
+  &:hover {
+    border-color: var(--muted);
+  }
+
+  &[aria-pressed="true"] {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--ground);
+  }
+}
+
+.block {
+  margin-block: 0 12px;
+  padding-block: 20px;
+  border-top: 1px solid var(--line);
+
+  > p,
+  > .actions,
+  > .choices,
+  > .line-form {
+    margin-block: 12px;
+  }
+}
+
+.block-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin: 0;
+}
+
+.setting {
+  display: grid;
+  grid-template-columns: 152px minmax(0, 1fr);
+  gap: 2px 24px;
+  align-items: start;
+  padding-block: 5px;
+  border-top: 1px solid var(--line);
+
+  .field {
+    border-bottom-color: transparent;
+  }
+}
+
+.ui .setting-name {
+  padding-block: 11px;
+  color: var(--muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.ui .setting-key {
+  display: block;
+  font-size: 12px;
+}
+
+.setting-value {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 42px;
+
+  > .text-button {
+    align-self: flex-start;
+  }
+}
+
+.ui .setting-help {
+  padding-bottom: 6px;
+  font-size: 13px;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 152px minmax(0, 1fr);
+  gap: 4px 24px;
+  margin: 8px 0;
+
+  dt {
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 400;
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+
+    .text-button {
+      min-height: 0;
+    }
+  }
+}
+
+.line-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 20px;
+  align-items: center;
+
+  label,
+  .muted {
+    grid-column: 1 / -1;
+  }
+}
+
+.service {
+  padding-block: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.checks,
+.guide {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 4px 24px;
+  margin-block: 12px;
+}
+
+.ui .row > .drag-handle {
+  width: 12px;
+  height: 20px;
+  background: radial-gradient(circle, var(--muted) 1.5px, transparent 1.7px) 0
+    0 / 6px 7px;
+  cursor: grab;
+}
+
+.track-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.analytics {
+  width: 1px;
+  min-width: 100%;
+  min-height: 1600px;
+  border: 0;
+}
+
+@media (max-width: 1000px) {
+  .tray {
+    width: 100vw;
+  }
+
+  .ui .tray-widen {
+    display: none;
+  }
+
+  .tray-bar,
+  .tray-body,
+  .tray-foot {
+    padding-inline: 20px;
+  }
+
+  .setting,
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .ui .setting-name {
+    padding-block: 6px 0;
+  }
+}

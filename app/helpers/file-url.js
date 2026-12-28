@@ -1,7 +1,6 @@
-import { helper } from '@ember/component/helper';
 import ENV from 'junction/config/environment';
 
-export default helper(function fileUrl([url]) {
+export default function fileUrl(url) {
   if (typeof url !== 'string' || url === '') {
     return url;
   }
@@ -13,4 +12,4 @@ export default helper(function fileUrl([url]) {
   }
 
   return apiUrl + '/' + url.replace(/^\/+/, '');
-});
+}

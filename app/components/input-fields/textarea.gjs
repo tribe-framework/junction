@@ -1,61 +1,38 @@
-import { get, concat } from '@ember/helper';
-import MultiInput from './multi/input.gjs';
-import htmlSafe from 'ember-cli-string-helpers/helpers/html-safe';
-import { Textarea } from '@ember/component';
-<template>
-  <div class="mb-3">
-    {{#if @module.input_multiple}}
-      {{#each (get @object @module.input_slug) as |field index|}}
-        <MultiInput
-          @isTextarea={{true}}
-          @mutObjectModuleValue={{@mutObjectModuleValue}}
-          @type={{@type}}
-          @module={{@module}}
-          @id={{@id}}
-          @object={{@object}}
-          @addToMultiField={{@addToMultiField}}
-          @removeFromMultiField={{@removeFromMultiField}}
-          @index={{index}}
-        />
-      {{else}}
-        <MultiInput
-          @isTextarea={{true}}
-          @mutObjectModuleValue={{@mutObjectModuleValue}}
-          @type={{@type}}
-          @module={{@module}}
-          @id={{@id}}
-          @object={{@object}}
-          @addToMultiField={{@addToMultiField}}
-          @removeFromMultiField={{@removeFromMultiField}}
-          @index={{0}}
-        />
-      {{/each}}
-      <div class="form-text text-end">{{if
-          @module.input_placeholder
-          @module.input_placeholder
-          (concat "Enter " @module.input_slug)
-        }}
-        {{if
-          @module.input_required
-          (htmlSafe '<span class="text-danger">*</span>')
-        }}</div>
-    {{else}}
-      <Textarea
-        id={{concat @type.slug "-" @module.input_slug "-" @id}}
-        @value={{mut (get @object @module.input_slug)}}
-        class="form-control"
-        placeholder={{@module.input_placeholder}}
-        autocomplete="off"
+import Component from '@glimmer/component';
+import { action } from '@ember/object';
+import { on } from '@ember/modifier';
+import Repeated from './repeated.gjs';
+
+export default class TextareaFieldComponent extends Component {
+  get text() {
+    const value = this.args.values[this.args.field.input_slug];
+    return value && typeof value === 'object'
+      ? JSON.stringify(value, null, 2)
+      : value;
+  }
+
+  @action
+  update(event) {
+    this.args.onChange(this.args.field.input_slug, event.target.value);
+  }
+
+  <template>
+    {{#if @field.input_multiple}}
+      <Repeated
+        @isTextarea={{true}}
+        @field={{@field}}
+        @values={{@values}}
+        @onChange={{@onChange}}
       />
-      <div class="form-text text-end">{{if
-          @module.input_placeholder
-          @module.input_placeholder
-          (concat "Enter " @module.input_slug)
-        }}
-        {{if
-          @module.input_required
-          (htmlSafe '<span class="text-danger">*</span>')
-        }}</div>
+    {{else}}
+      <textarea
+        id={{@inputId}}
+        class="field"
+        rows="3"
+        autocomplete="off"
+        value={{this.text}}
+        {{on "input" this.update}}
+      ></textarea>
     {{/if}}
-  </div>
-</template>
+  </template>
+}

@@ -5,10 +5,10 @@ import { service } from '@ember/service';
 import { on } from '@ember/modifier';
 import { fn } from '@ember/helper';
 import { LinkTo } from '@ember/routing';
-import XToggle from '../x-toggle.gjs';
-import Controls from './controls.gjs';
+import Toggle from '../ui/toggle.gjs';
 import Download from './download.gjs';
 import Dropzone from './dropzone.gjs';
+import RunButtons from './run-buttons.gjs';
 
 const NAME_RE = /^[a-z][a-z0-9-]{1,63}$/;
 
@@ -108,107 +108,95 @@ export default class ApplicationsSlotComponent extends Component {
   }
 
   <template>
-    <div class="card h-100">
-      <div
-        class="card-header d-flex align-items-center justify-content-between"
-      >
-        <span>
-          <span class="fw-bold">{{@site.target}}</span>
-          {{#if @site.url}}
-            <a
-              class="small text-muted ms-2"
-              href={{@site.url}}
-              target="_blank"
-              rel="noopener noreferrer"
-            >{{@site.domain}}</a>
-          {{/if}}
-        </span>
+    <section class="block">
+      <div class="block-head">
+        <h2 class="section-title">{{if this.occupant this.occupant "Empty"}}
+          <span class="muted">{{@site.target}}{{if @site.domain ", "}}{{#if
+              @site.url
+            }}<a
+                href={{@site.url}}
+                target="_blank"
+                rel="noopener noreferrer"
+              >{{@site.domain}}</a>{{/if}}</span></h2>
         {{#if this.occupant}}
           <button
             type="button"
-            class="btn btn-sm btn-link p-0"
+            class="text-button"
             {{on "click" this.toggleReplace}}
           >{{if this.isReplacing "Keep current" "Replace"}}</button>
         {{/if}}
       </div>
 
-      <div class="card-body">
-        {{#if this.showsForm}}
-          <Dropzone @label="an ember-tribe folder" @onFile={{this.send}} />
+      {{#if this.showsForm}}
+        <Dropzone @label="an ember-tribe folder" @onFile={{this.send}} />
 
-          <form class="mt-3" {{on "submit" this.create}}>
-            <label class="form-label small" for="new-{{@site.target}}">Or create
-              a new application</label>
-            <div class="input-group">
-              <input
-                id="new-{{@site.target}}"
-                type="text"
-                class="form-control"
-                placeholder="folder-name"
-                autocomplete="off"
-                value={{this.newName}}
-                {{on "input" this.updateName}}
-              />
-              <button
-                type="submit"
-                class="btn btn-primary"
-                disabled={{this.cannotCreate}}
-              >Create</button>
-            </div>
-            <div class="form-text">Use lowercase letters, digits and hyphens.</div>
-          </form>
+        <form class="line-form" {{on "submit" this.create}}>
+          <label for="new-{{@site.target}}">Or create a new application</label>
+          <input
+            id="new-{{@site.target}}"
+            type="text"
+            class="field"
+            placeholder="folder-name"
+            autocomplete="off"
+            value={{this.newName}}
+            {{on "input" this.updateName}}
+          />
+          <button
+            type="submit"
+            class="button"
+            disabled={{this.cannotCreate}}
+          >Create</button>
+          <span class="muted">Use lowercase letters, digits and hyphens.</span>
+        </form>
 
-          {{#if this.applications.status.unassigned.length}}
-            <div class="small mt-3">Or use a folder that is already in
-              <code>applications/</code>:</div>
+        {{#if this.applications.status.unassigned.length}}
+          <p class="muted">Or use a folder that is already in
+            <code>applications/</code></p>
+          <div class="actions">
             {{#each this.applications.status.unassigned as |name|}}
               <button
                 type="button"
-                class="btn btn-sm btn-outline-secondary mt-1 me-1"
+                class="button button-quiet"
                 disabled={{this.applications.isLocked}}
                 {{on "click" (fn this.useExisting name)}}
               >{{name}}</button>
             {{/each}}
+          </div>
+        {{/if}}
+      {{else}}
+        <p class="muted">
+          {{#if this.deployedAt}}
+            Last deployed
+            {{this.deployedAt}}
+          {{else}}
+            Not deployed from here yet
           {{/if}}
-        {{else}}
-          <div class="fs-4 mb-1">{{this.occupant}}</div>
-          <div class="small text-muted mb-3">
-            {{#if this.deployedAt}}
-              Last deployed
-              {{this.deployedAt}}
-            {{else}}
-              Not deployed from here yet
-            {{/if}}
-          </div>
+        </p>
 
-          <div class="d-flex align-items-start gap-2 flex-wrap mb-3">
-            <LinkTo
-              class="btn btn-sm btn-outline-primary"
-              @route="code"
-              @model={{this.occupant}}
-            >Edit code</LinkTo>
-            <Download @name={{this.occupant}} />
-            <div><Controls @site={{@site}} /></div>
-          </div>
+        <div class="actions">
+          <LinkTo class="button" @route="code" @model={{this.occupant}}>Edit
+            code</LinkTo>
+          <RunButtons @site={{@site}} @opensLog={{true}} @isQuiet={{true}} />
+        </div>
 
-          <div class="d-flex align-items-center gap-2 small">
-            <XToggle
+        <div class="actions">
+          <label class="check"><Toggle
               @value={{@site.slot.php}}
               @disabled={{this.applications.isBusy}}
               @onToggle={{fn this.applications.setPhp @site.target}}
             />
-            <span>Run on PHP (<code>node php-dist</code>
-              after the build)</span>
-          </div>
-
+            <span>Run on PHP, with
+              <code>node php-dist</code>
+              after the build</span></label>
+          <Download @name={{this.occupant}} />
           <button
             type="button"
-            class="btn btn-sm btn-link text-danger p-0 mt-3"
+            class="text-button danger"
             disabled={{this.applications.isBusy}}
             {{on "click" (fn this.applications.remove this.occupant)}}
           >Delete application</button>
-        {{/if}}
-      </div>
-    </div>
+        </div>
+      {{/if}}
+    </section>
   </template>
 }
