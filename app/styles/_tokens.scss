@@ -31,7 +31,7 @@ html[data-view="lights-on"] {
   --shadow: rgba(2, 23, 36, 0.16);
 }
 
-html[data-view="dim"] {
+[data-view="dim"] {
   --ground: #262626;
   --pane: #2c2c2c;
   --ink: #bdbdbd;

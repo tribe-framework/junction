@@ -6,13 +6,30 @@ import { on } from '@ember/modifier';
 
 export default class StartComponent extends Component {
   @service blueprints;
+  @service types;
 
   <template>
     <section aria-labelledby="start-title">
       <div class="section-head">
         <h2 id="start-title" class="section-title">Start here</h2>
+        <div class="choices">
+          {{#if this.types.json.modules.file_record}}
+            <LinkTo
+              @route="desk.track.index"
+              @model="file_record"
+              class="choice"
+            >Uploads</LinkTo>
+          {{/if}}
+          {{#if this.types.json.modules.deleted_record}}
+            <LinkTo
+              @route="desk.track.index"
+              @model="deleted_record"
+              class="choice"
+            >Trash</LinkTo>
+          {{/if}}
+        </div>
       </div>
-      <p class="muted">A track holds one kind of object, for example articles.
+      <p class="muted">A track holds one kind of record, for example articles.
         Add a track yourself, paste a blueprint, or use a saved blueprint.</p>
       <div class="actions">
         <LinkTo @route="desk.new-track" class="button">New track</LinkTo>

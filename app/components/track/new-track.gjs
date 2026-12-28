@@ -99,7 +99,7 @@ export default class NewTrackComponent extends Component {
         <Setting
           @for="track-primary"
           @name="Primary field"
-          @help="Names each object. Usually title or name."
+          @help="Names each record. Usually title or name."
         >
           <input
             id="track-primary"

@@ -44,11 +44,7 @@ export default class TrackTableRowComponent extends Component {
                 @type={{@track}}
                 @module={{field}}
               />
-              <RowActions
-                @object={{@object}}
-                @track={{@track}}
-                @field={{field}}
-              />
+              <RowActions @object={{@object}} @track={{@track}} />
             </span>
           </td>
         {{else}}

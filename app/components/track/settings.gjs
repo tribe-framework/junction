@@ -63,7 +63,7 @@ export default class TrackSettingsComponent extends Component {
   async remove() {
     if (
       !confirm(
-        `Remove the track ${this.track.current.plural}? Its objects are not deleted.`,
+        `Remove the track ${this.track.current.plural}? Its records are not deleted.`,
       )
     )
       return;
@@ -99,7 +99,7 @@ export default class TrackSettingsComponent extends Component {
         <Setting
           @for="track-url"
           @name="Viewing URL"
-          @help="Comes before the slug of each object."
+          @help="Comes before the slug of each record."
         >
           <input
             id="track-url"
@@ -123,7 +123,7 @@ export default class TrackSettingsComponent extends Component {
         <Setting
           @for="track-editable"
           @name="Editable"
-          @help="Objects can be edited after they are created."
+          @help="Records can be edited after they are created."
         >
           <Toggle
             id="track-editable"
@@ -134,7 +134,7 @@ export default class TrackSettingsComponent extends Component {
         <Setting
           @for="track-readonly"
           @name="Read-only"
-          @help="New objects cannot be created here."
+          @help="New records cannot be created here."
         >
           <Toggle
             id="track-readonly"
@@ -145,7 +145,7 @@ export default class TrackSettingsComponent extends Component {
         <Setting
           @for="track-sendable"
           @name="Sendable"
-          @help="Calls the hooks below when sent. A sent object cannot be edited."
+          @help="Calls the hooks below when sent. A sent record cannot be edited."
         >
           <Toggle
             id="track-sendable"

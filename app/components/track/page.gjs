@@ -5,11 +5,12 @@ import TrackTabs from './tabs.gjs';
 
 export default class TrackPageComponent extends Component {
   @service track;
+  @service types;
 
   <template>
     <TrayPage
       @kind={{this.track.current.description}}
-      @title={{this.track.current.plural}}
+      @title={{this.types.pluralOf this.track.current}}
       @isSheet={{@isSheet}}
       @isGuarded={{@isGuarded}}
       @hasFoot={{has-block "foot"}}

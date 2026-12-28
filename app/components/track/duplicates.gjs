@@ -205,7 +205,7 @@ export default class TrackDuplicatesComponent extends Component {
   <template>
     <TrackPage>
       <:default>
-        <p>Choose the fields to compare. Objects are duplicates when every
+        <p>Choose the fields to compare. Records are duplicates when every
           chosen field matches exactly.</p>
 
         <div class="actions">
@@ -240,14 +240,14 @@ export default class TrackDuplicatesComponent extends Component {
 
         <div aria-live="polite">
           {{#if this.scanning}}
-            <p class="muted">Comparing every object</p>
+            <p class="muted">Comparing every record</p>
           {{else if this.noDuplicatesFound}}
             <p class="notice">No duplicates found.</p>
           {{else if this.hasScanned}}
             <p class="notice">{{this.duplicateGroups.length}}
               {{if (eq this.duplicateGroups.length 1) "group" "groups"}}, with
               {{this.totalDuplicateObjects}}
-              objects.</p>
+              records.</p>
           {{/if}}
         </div>
 
@@ -255,7 +255,7 @@ export default class TrackDuplicatesComponent extends Component {
           <section class="block">
             <h2 class="section-title">Group
               {{add (add index this.paginatedGroupOffset) 1}}
-              <span class="muted">{{group.length}} objects</span></h2>
+              <span class="muted">{{group.length}} records</span></h2>
             <div class="sheet-scroll">
               <table class="sheet">
                 <thead>

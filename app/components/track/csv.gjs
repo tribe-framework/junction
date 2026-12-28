@@ -160,11 +160,11 @@ export default class TrackCsvComponent extends Component {
               class="text-button link"
               {{on "click" this.downloadFormat}}
             >CSV format</button>, fill it, and upload it here. If you use the id
-            column, the object with the same ID is replaced.</p>
+            column, the record with the same ID is replaced.</p>
 
           {{#if this.file}}
             <p role="status">{{this.file.rows.length}}
-              objects with
+              records with
               {{this.file.headers.length}}
               columns are ready.</p>
             {{#if this.file.errors.length}}
@@ -182,7 +182,7 @@ export default class TrackCsvComponent extends Component {
             {{/if}}
             <div class="actions">
               <AsyncButton class="button" @onClick={{this.import}}>Save these
-                objects</AsyncButton>
+                records</AsyncButton>
               <button
                 type="button"
                 class="text-button"
@@ -193,7 +193,7 @@ export default class TrackCsvComponent extends Component {
           {{else}}
             {{#if this.isDone}}
               <p class="notice" role="status">{{this.savedCount}}
-                objects are saved.</p>
+                records are saved.</p>
             {{/if}}
             <CsvDropzone @onRead={{this.read}} />
           {{/if}}
@@ -201,7 +201,7 @@ export default class TrackCsvComponent extends Component {
 
         <section class="block">
           <h2 class="section-title">Export</h2>
-          <p class="muted">Every object of the track, with every field.</p>
+          <p class="muted">Every record of the track, with every field.</p>
           <AsyncButton
             class="button button-quiet"
             @onClick={{this.export}}

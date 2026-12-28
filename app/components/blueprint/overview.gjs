@@ -39,7 +39,7 @@ export default class BlueprintOverviewComponent extends Component {
                 @route="desk.track.fields"
                 @model={{track.slug}}
                 class="row-title row-name"
-              >{{track.plural}}</LinkTo>
+              >{{this.types.pluralOf track}}</LinkTo>
               <span class="muted">{{this.linksOf track}}</span>
               <LinkTo
                 @route="desk.track.index"

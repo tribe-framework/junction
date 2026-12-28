@@ -4,6 +4,12 @@ import { service } from '@ember/service';
 
 export default class CodeRoute extends Route {
   @service code;
+  @service router;
+
+  beforeModel({ from }) {
+    if (from?.name.startsWith('desk'))
+      this.code.origin = this.router.currentURL;
+  }
 
   model({ workspace }) {
     return [workspace];

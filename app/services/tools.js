@@ -6,11 +6,11 @@ const TOOLS = [
   { title: 'Serve', route: 'desk.serve' },
   { title: 'Deploy', route: 'desk.deploy' },
   { title: 'Git', route: 'desk.git' },
-  { title: 'Uploads', route: 'desk.track.index', track: 'file_record' },
   { title: 'Addresses', route: 'desk.addresses' },
   { title: 'API keys', route: 'desk.track.index', track: 'apikey_record' },
   { title: 'Threads', route: 'desk.threads', isLoomOnly: true },
   { title: 'Versions', route: 'desk.versions' },
+  { title: 'Docs', route: 'desk.docs' },
   { title: 'Settings', route: 'desk.settings' },
 ];
 

@@ -42,7 +42,7 @@ export default class BuildComponent extends Component {
                   @route="desk.track.fields"
                   @model={{track.slug}}
                   class="text-button row-name"
-                >{{track.plural}}</LinkTo>
+                >{{this.types.pluralOf track}}</LinkTo>
               {{/each}}
             </div>
             <LinkTo @route="desk.new-track" class="text-button link">New track</LinkTo>

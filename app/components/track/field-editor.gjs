@@ -59,7 +59,7 @@ export default class FieldEditorComponent extends Component {
   async remove() {
     if (
       !confirm(
-        `Remove the field ${this.args.slug}? The saved data stays in the objects.`,
+        `Remove the field ${this.args.slug}? The saved data stays in the records.`,
       )
     )
       return;
@@ -90,7 +90,7 @@ export default class FieldEditorComponent extends Component {
           <Setting
             @for="field-unique"
             @name="Unique"
-            @help="Refuses two objects with the same value."
+            @help="Refuses two records with the same value."
           >
             <Toggle
               id="field-unique"
@@ -102,7 +102,7 @@ export default class FieldEditorComponent extends Component {
           <Setting
             @for="field-linked"
             @name="Point to another track"
-            @help="Links the objects of another track."
+            @help="Links the records of another track."
           >
             <Toggle
               id="field-linked"
@@ -141,7 +141,7 @@ export default class FieldEditorComponent extends Component {
             <Setting
               @for="field-required"
               @name="Required"
-              @help="An object cannot be published without it."
+              @help="A record cannot be published without it."
             >
               <Toggle
                 id="field-required"

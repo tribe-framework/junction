@@ -196,7 +196,7 @@ export default class ObjectEditorComponent extends Component {
     this.updatesSlug =
       !this.updatesSlug &&
       confirm(
-        'Update the slug when you save? This affects every object that points here.',
+        'Update the slug when you save? This affects every record that points here.',
       );
   }
 
@@ -381,10 +381,7 @@ export default class ObjectEditorComponent extends Component {
         >{{this.saveLabel}}</AsyncButton>
         {{#if this.record}}
           {{#if this.canCopy}}
-            <AsyncButton
-              class="text-button"
-              @onClick={{this.copy}}
-            >Copy</AsyncButton>
+            <AsyncButton class="text-button" @onClick={{this.copy}}>Make a copy</AsyncButton>
           {{/if}}
           <LinkTo
             @route="desk.object-json"

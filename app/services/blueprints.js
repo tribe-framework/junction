@@ -133,7 +133,7 @@ export default class BlueprintsService extends Service {
 
     if (
       !confirm(
-        `Use ${blueprint.modules.title}? Its tracks replace the current tracks. Saved objects are not deleted.`,
+        `Use ${blueprint.modules.title}? Its tracks replace the current tracks. Saved records are not deleted.`,
       )
     )
       return;
@@ -158,7 +158,7 @@ export default class BlueprintsService extends Service {
   async clearBlueprint() {
     if (
       !confirm(
-        'Reset the blueprint? This removes all your tracks. Saved objects are not deleted. You can undo this step.',
+        'Reset the blueprint? This removes all your tracks. Saved records are not deleted. You can undo this step.',
       )
     )
       return;

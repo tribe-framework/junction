@@ -44,6 +44,9 @@ export default class TypesService extends Service {
     return this.simplify(this.json);
   }
 
+  pluralOf = (track) =>
+    track.slug === 'deleted_record' ? 'Trash' : track.plural;
+
   primaryOf(slug) {
     return (
       this.json?.modules?.[slug]?.modules?.find((field) => field.input_primary)

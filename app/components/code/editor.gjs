@@ -12,6 +12,7 @@ import eq from 'ember-truth-helpers/helpers/eq';
 import not from 'ember-truth-helpers/helpers/not';
 import Tree from './tree.gjs';
 import Results from './results.gjs';
+import ToolLinks from '../desk/tool-links.gjs';
 import Log from '../applications/log.gjs';
 import RunButtons from '../applications/run-buttons.gjs';
 import CodeMirror, {
@@ -56,6 +57,7 @@ function buildTree(files) {
 export default class CodeEditorComponent extends Component {
   @service code;
   @service applications;
+  @service router;
 
   @tracked files = null;
   @tracked selected = null;
@@ -155,7 +157,7 @@ export default class CodeEditorComponent extends Component {
 
   get fontStyle() {
     return htmlSafe(
-      `--code-font-size:${this.fontSize}px; height:calc(100vh - 80px); min-height:520px`,
+      `--code-font-size:${this.fontSize}px; height:100vh; min-height:520px`,
     );
   }
 
@@ -263,6 +265,11 @@ export default class CodeEditorComponent extends Component {
       );
     await this.open(path);
     if (line && this.active === path) this.editor.goTo(line, query);
+  }
+
+  @action
+  goBack() {
+    this.router.transitionTo(this.code.origin ?? 'desk.index');
   }
 
   @action
@@ -516,12 +523,20 @@ export default class CodeEditorComponent extends Component {
 
   <template>
     <div
-      class="code-root d-flex flex-column pb-2
+      class="code-root d-flex flex-column
         {{if this.isExpandedPane 'code-expanded'}}"
       style={{this.fontStyle}}
       {{this.holdRoot}}
     >
-      <div class="ui code-head">
+      <div class="ui code-head" data-view="dim">
+        <button
+          type="button"
+          class="code-logo"
+          title="Go back"
+          aria-label="Go back"
+          {{on "click" this.goBack}}
+        ><img src="/favicon.png" width="28" height="28" alt="" /></button>
+        <ToolLinks />
         <nav class="choices" aria-label="Workspace">
           {{#each this.workspaces as |name|}}
             <LinkTo
@@ -568,7 +583,7 @@ export default class CodeEditorComponent extends Component {
       {{/if}}
 
       <div
-        class="code-editor d-flex flex-column flex-md-row flex-grow-1 border overflow-hidden"
+        class="code-editor d-flex flex-column flex-md-row flex-grow-1 overflow-hidden"
         data-bs-theme="dark"
         style="min-height:0"
       >
@@ -769,7 +784,7 @@ export default class CodeEditorComponent extends Component {
         </div>
       </div>
 
-      <div class="ui"><Log /></div>
+      <div class="ui code-log"><Log /></div>
     </div>
   </template>
 }

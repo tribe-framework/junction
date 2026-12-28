@@ -17,7 +17,10 @@ export default class UploadDropzoneComponent extends Component {
   }
 
   <template>
-    {{#let (fileQueue name="uploads" onFileAdded=this.upload) as |queue|}}
+    {{#let
+      (fileQueue name=(if @name @name "uploads") onFileAdded=this.upload)
+      as |queue|
+    }}
       <FileDropzone
         class="dropzone dropzone-slim"
         @queue={{queue}}

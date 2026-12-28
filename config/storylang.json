@@ -15,9 +15,9 @@
     {
       "slug": "code",
       "actions": ["will-transition"],
-      "functions": ["model", "serialize"],
-      "services": ["code"],
-      "components": ["desk/header", "desk/tool-links", "code/editor"]
+      "functions": ["before-model", "model", "serialize"],
+      "services": ["code", "router"],
+      "components": ["code/editor"]
     },
     {
       "slug": "desk/access",
@@ -78,9 +78,7 @@
         "desk/search",
         "desk/task-box",
         "desk/search-toggle",
-        "desk/visitors",
-        "desk/objects",
-        "desk/start",
+        "desk/overview",
         "desk/build",
         "tray/shell"
       ]
@@ -185,7 +183,11 @@
     },
     {
       "slug": "feed",
-      "tracked_vars": [{ "tab": "string" }, { "records": "string" }],
+      "tracked_vars": [
+        { "tab": "string" },
+        { "records": "string" },
+        { "source": "string" }
+      ],
       "actions": ["show", "load"],
       "functions": ["constructor"],
       "services": ["object", "store", "types"]
@@ -616,6 +618,7 @@
       "actions": [
         "load",
         "open-target",
+        "go-back",
         "dismiss-error",
         "resize-font",
         "toggle-wrap",
@@ -650,7 +653,7 @@
         "discard",
         "tabs-under"
       ],
-      "services": ["code", "applications"]
+      "services": ["code", "applications", "router"]
     },
     {
       "slug": "code/results",
@@ -671,10 +674,7 @@
         { "is-expanded": "var" }
       ]
     },
-    {
-      "slug": "desk/attribution",
-      "inherited_args": [{ "width": "var" }, { "color": "var" }]
-    },
+    { "slug": "desk/attribution" },
     {
       "slug": "desk/build-files",
       "tracked_vars": [{ "files": "array" }],
@@ -715,13 +715,25 @@
     },
     {
       "slug": "desk/objects",
+      "tracked_vars": [{ "uploaded": "array" }],
       "inherited_args": [
         { "route": "var" },
         { "model": "var" },
-        { "models": "var" }
+        { "models": "var" },
+        { "name": "var" },
+        { "on-upload": "var" },
+        { "text": "var" },
+        { "label": "var" }
       ],
+      "getters": ["tabs", "source", "route"],
+      "actions": ["show-uploaded"],
       "functions": ["constructor"],
+      "helpers": ["file-url"],
       "services": ["feed", "object", "track", "types"]
+    },
+    {
+      "slug": "desk/overview",
+      "services": ["tray", "types"]
     },
     {
       "slug": "desk/ring"
@@ -767,6 +779,7 @@
       "getters": [
         "matching-tracks",
         "matching-tools",
+        "has-results",
         "records",
         "files",
         "applications",
@@ -795,8 +808,8 @@
     },
     {
       "slug": "desk/start",
-      "inherited_args": [{ "route": "var" }],
-      "services": ["blueprints"]
+      "inherited_args": [{ "route": "var" }, { "model": "var" }],
+      "services": ["blueprints", "types"]
     },
     {
       "slug": "desk/task-box",
@@ -1295,13 +1308,10 @@
         { "help": "var" },
         { "value": "var" },
         { "on-toggle": "var" },
-        { "route": "var" },
-        { "model": "var" },
         { "on-click": "var" }
       ],
-      "getters": ["trash"],
       "actions": ["update", "set", "save"],
-      "services": ["track", "tray", "types"]
+      "services": ["tray", "types"]
     },
     {
       "slug": "tools/threads",
@@ -1540,7 +1550,7 @@
         "toggle",
         "clear"
       ],
-      "services": ["track"]
+      "services": ["track", "types"]
     },
     {
       "slug": "track/new-field",
@@ -1604,7 +1614,7 @@
         { "is-guarded": "var" },
         { "has-foot": "var" }
       ],
-      "services": ["track"]
+      "services": ["track", "types"]
     },
     {
       "slug": "track/pager",
@@ -1655,8 +1665,8 @@
         { "route": "var" },
         { "models": "var" }
       ],
-      "getters": ["can-copy", "view-url"],
-      "actions": ["copy", "restore"],
+      "getters": ["view-url"],
+      "actions": ["restore"],
       "services": ["blueprints", "object", "track"]
     },
     {
@@ -1782,7 +1792,11 @@
     },
     {
       "slug": "uploads/dropzone",
-      "inherited_args": [{ "queue": "var" }],
+      "inherited_args": [
+        { "queue": "var" },
+        { "name": "var" },
+        { "on-upload": "var" }
+      ],
       "actions": ["upload"],
       "services": ["object", "uploads"]
     }

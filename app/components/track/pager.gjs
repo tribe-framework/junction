@@ -12,7 +12,7 @@ export default class TrackPagerComponent extends Component {
 
   get range() {
     const { objects, total, view } = this.track;
-    if (!total) return 'No objects';
+    if (!total) return 'No records';
     const start = (view.page - 1) * view.pageLength + 1;
     const end = start + (objects?.length ?? view.pageLength) - 1;
     return `${start}-${Math.min(end, total)} of ${total}`;

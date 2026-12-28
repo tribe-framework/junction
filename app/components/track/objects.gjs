@@ -37,8 +37,8 @@ export default class TrackObjectsComponent extends Component {
   async removeSelected() {
     const { selection, slug } = this.track;
     const question = this.isTrash
-      ? `Permanently delete ${selection.length} selected objects?`
-      : `Delete ${selection.length} selected objects?`;
+      ? `Permanently delete ${selection.length} selected records?`
+      : `Delete ${selection.length} selected records?`;
     if (!confirm(question)) return;
     await this.object.remove(slug, selection);
     this.track.selectNone();
@@ -72,7 +72,7 @@ export default class TrackObjectsComponent extends Component {
                 <tr><td class="muted" colspan={{this.columnCount}}>{{if
                       this.track.isLoading
                       "Loading"
-                      "No objects yet."
+                      "No records yet."
                     }}</td></tr>
               {{/each}}
             </tbody>
@@ -112,7 +112,7 @@ export default class TrackObjectsComponent extends Component {
             >New {{this.track.current.name}}</LinkTo>
           {{/unless}}
           {{#if this.isTrash}}
-            <span class="muted">Select objects to delete them permanently.</span>
+            <span class="muted">Select records to delete them permanently.</span>
           {{/if}}
         {{/if}}
         <Pager />

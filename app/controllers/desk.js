@@ -7,7 +7,6 @@ export default class DeskController extends Controller {
   queryParams = ['q', { publicOnly: 'public' }, { isSearching: 'instant' }];
 
   @service tray;
-  @service types;
 
   @tracked q = '';
   @tracked publicOnly = false;

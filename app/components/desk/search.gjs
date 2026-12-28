@@ -60,7 +60,7 @@ export default class DeskSearchComponent extends Component {
   get matchingTracks() {
     const query = this.query.trim().toLowerCase();
     return this.types.tracks.filter((track) =>
-      track.plural.toLowerCase().includes(query),
+      this.types.pluralOf(track).toLowerCase().includes(query),
     );
   }
 
@@ -68,6 +68,15 @@ export default class DeskSearchComponent extends Component {
     const query = this.query.trim().toLowerCase();
     return this.tools.all.filter(({ title }) =>
       title.toLowerCase().includes(query),
+    );
+  }
+
+  get hasResults() {
+    if (this.groups) return true;
+    return Boolean(
+      this.errorMessage &&
+      this.query.trim() &&
+      (this.matchingTracks.length || this.matchingTools.length),
     );
   }
 
@@ -254,120 +263,130 @@ export default class DeskSearchComponent extends Component {
       {{/if}}
     </div>
 
-    <div class="search-results {{if this.isLoading 'is-stale'}}">
-      {{#if this.groups}}
-        <SearchGroup
-          @name="records"
-          @title="Objects"
-          @group={{this.records}}
-          @onMore={{this.more}}
-          as |hits|
-        >
-          {{#each hits key="id" as |hit|}}
-            <LinkTo
-              @route="desk.object"
-              @models={{array hit.type hit.id}}
-              class="hit"
-            >
-              <span class="row-title">{{htmlSafe hit.title}}</span>
-              {{#each hit.fields key="name" as |field|}}
-                <span class="hit-line">{{field.label}}:
-                  {{htmlSafe field.text}}</span>
-              {{/each}}
-              <span class="muted">{{hit.type_name}}
-                #{{hit.id}},
-                {{privacyOf hit}},
-                {{day hit.updated_on}}</span>
-            </LinkTo>
-          {{/each}}
-        </SearchGroup>
-
-        <SearchGroup
-          @name="files"
-          @title="Uploads"
-          @group={{this.files}}
-          @onMore={{this.more}}
-          as |hits|
-        >
-          {{#each hits key="path" as |hit|}}
-            <a
-              class="hit"
-              href={{fileUrl hit.url}}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span class="row-title">{{htmlSafe hit.path_html}}</span>
-              {{#each hit.matches as |match|}}
-                <span class="hit-line">{{htmlSafe match}}</span>
-              {{/each}}
-              {{#unless @publicOnly}}
-                <span class="muted">{{privacyOf hit}}{{#if
-                    (and hit.public (eq hit.content_privacy "private"))
-                  }}, linked to a public object{{/if}}</span>
-              {{/unless}}
-            </a>
-          {{/each}}
-        </SearchGroup>
-
-        {{#if this.applications}}
+    {{#if this.hasResults}}
+      <div class="search-results {{if this.isLoading 'is-stale'}}">
+        {{#if this.groups}}
           <SearchGroup
-            @name="applications"
-            @title="Code"
-            @group={{this.applications}}
+            @name="records"
+            @title="Records"
+            @group={{this.records}}
+            @onMore={{this.more}}
+            as |hits|
+          >
+            {{#each hits key="id" as |hit|}}
+              <LinkTo
+                @route="desk.object"
+                @models={{array hit.type hit.id}}
+                class="hit"
+              >
+                <span class="row-title">{{htmlSafe hit.title}}</span>
+                {{#each hit.fields key="name" as |field|}}
+                  <span class="hit-line">{{field.label}}:
+                    {{htmlSafe field.text}}</span>
+                {{/each}}
+                <span class="muted">{{hit.type_name}}
+                  #{{hit.id}},
+                  {{privacyOf hit}},
+                  {{day hit.updated_on}}</span>
+              </LinkTo>
+            {{/each}}
+          </SearchGroup>
+
+          <SearchGroup
+            @name="files"
+            @title="Uploads"
+            @group={{this.files}}
             @onMore={{this.more}}
             as |hits|
           >
             {{#each hits key="path" as |hit|}}
-              <div class="hit hit-code">
-                <button
-                  type="button"
-                  class="row-title"
-                  disabled={{not (this.canEdit hit.application)}}
-                  {{on "click" (fn this.openCode hit null)}}
-                >{{htmlSafe hit.path_html}}</button>
-                {{#each hit.matches key="line" as |match|}}
-                  <button
-                    type="button"
-                    class="hit-line"
-                    disabled={{not (this.canEdit hit.application)}}
-                    {{on "click" (fn this.openCode hit match.line)}}
-                  ><span class="muted">{{match.line}}</span>
-                    {{htmlSafe match.text}}</button>
+              <a
+                class="hit"
+                href={{fileUrl hit.url}}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span class="row-title">{{htmlSafe hit.path_html}}</span>
+                {{#each hit.matches as |match|}}
+                  <span class="hit-line">{{htmlSafe match}}</span>
                 {{/each}}
-              </div>
+                {{#unless @publicOnly}}
+                  <span class="muted">{{privacyOf hit}}{{#if
+                      (and hit.public (eq hit.content_privacy "private"))
+                    }}, linked to a public record{{/if}}</span>
+                {{/unless}}
+              </a>
             {{/each}}
           </SearchGroup>
+
+          {{#if this.applications}}
+            <SearchGroup
+              @name="applications"
+              @title="Code"
+              @group={{this.applications}}
+              @onMore={{this.more}}
+              as |hits|
+            >
+              {{#each hits key="path" as |hit|}}
+                <div class="hit hit-code">
+                  <button
+                    type="button"
+                    class="row-title"
+                    disabled={{not (this.canEdit hit.application)}}
+                    {{on "click" (fn this.openCode hit null)}}
+                  >{{htmlSafe hit.path_html}}</button>
+                  {{#each hit.matches key="line" as |match|}}
+                    <button
+                      type="button"
+                      class="hit-line"
+                      disabled={{not (this.canEdit hit.application)}}
+                      {{on "click" (fn this.openCode hit match.line)}}
+                    ><span class="muted">{{match.line}}</span>
+                      {{htmlSafe match.text}}</button>
+                  {{/each}}
+                </div>
+              {{/each}}
+            </SearchGroup>
+          {{/if}}
         {{/if}}
-      {{/if}}
 
-      {{#if this.matchingTracks}}
-        <section aria-label="Tables">
-          <h3 class="label">Tables</h3>
-          {{#each this.matchingTracks key="slug" as |track|}}
-            <LinkTo @route="desk.track.index" @model={{track.slug}} class="row">
-              <span class="row-title row-name">{{track.plural}}</span>
-              <span class="muted">{{this.track.count track}}</span>
-            </LinkTo>
-          {{/each}}
-        </section>
-      {{/if}}
+        {{#if this.matchingTracks}}
+          <section aria-label="Tables">
+            <h3 class="label">Tables</h3>
+            {{#each this.matchingTracks key="slug" as |track|}}
+              <LinkTo
+                @route="desk.track.index"
+                @model={{track.slug}}
+                class="row"
+              >
+                <span class="row-title row-name">{{this.types.pluralOf
+                    track
+                  }}</span>
+                <span class="muted">{{this.track.count track}}</span>
+              </LinkTo>
+            {{/each}}
+          </section>
+        {{/if}}
 
-      {{#if this.matchingTools}}
-        <section aria-label="Build">
-          <h3 class="label">Build</h3>
-          {{#each this.matchingTools key="title" as |tool|}}
-            {{#if tool.track}}
-              <LinkTo @route={{tool.route}} @model={{tool.track}} class="row">
-                <span class="row-title">{{tool.title}}</span>
-              </LinkTo>
-            {{else}}
-              <LinkTo @route={{tool.route}} class="row">
-                <span class="row-title">{{tool.title}}</span>
-              </LinkTo>
-            {{/if}}
-          {{/each}}
-        </section>
-      {{/if}}
-    </div>
+        {{#if this.matchingTools}}
+          <section aria-label="Build">
+            <h3 class="label">Build</h3>
+            {{#each this.matchingTools key="title" as |tool|}}
+              {{#if tool.track}}
+                <LinkTo @route={{tool.route}} @model={{tool.track}} class="row">
+                  <span class="row-title">{{tool.title}}</span>
+                </LinkTo>
+              {{else}}
+                <LinkTo @route={{tool.route}} class="row">
+                  <span class="row-title">{{tool.title}}</span>
+                </LinkTo>
+              {{/if}}
+            {{/each}}
+          </section>
+        {{/if}}
+      </div>
+    {{else}}
+      {{yield}}
+    {{/if}}
   </template>
 }

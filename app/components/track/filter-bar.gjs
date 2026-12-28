@@ -7,6 +7,7 @@ import { tracked } from '@glimmer/tracking';
 
 export default class TrackFilterBarComponent extends Component {
   @service track;
+  @service types;
 
   @tracked query = this.track.view.query;
   @tracked filters = { ...this.track.view.filters };
@@ -63,8 +64,8 @@ export default class TrackFilterBarComponent extends Component {
         <input
           type="search"
           class="field"
-          aria-label="Search {{this.track.current.plural}}"
-          placeholder="Search {{this.track.current.plural}}"
+          aria-label="Search {{this.types.pluralOf this.track.current}}"
+          placeholder="Search {{this.types.pluralOf this.track.current}}"
           value={{this.query}}
           {{on "input" this.update}}
         />

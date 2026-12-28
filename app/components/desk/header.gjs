@@ -17,9 +17,7 @@ export default class DeskHeaderComponent extends Component {
       <LinkTo @route="desk.settings" class="header-project text-button">
         {{this.types.webapp.name}}
       </LinkTo>
-      {{yield}}
       <nav class="header-nav" aria-label="Project">
-        <LinkTo @route="desk.docs" class="text-button">Docs</LinkTo>
         <button
           type="button"
           class="text-button"

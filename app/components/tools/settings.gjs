@@ -1,7 +1,6 @@
 import Component from '@glimmer/component';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
-import { LinkTo } from '@ember/routing';
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { tracked } from '@glimmer/tracking';
@@ -12,7 +11,6 @@ import TrayPage from '../tray/page.gjs';
 import Setting from '../tray/setting.gjs';
 
 export default class SettingsComponent extends Component {
-  @service track;
   @service tray;
   @service types;
 
@@ -23,10 +21,6 @@ export default class SettingsComponent extends Component {
     this.types.webapp.block_read_access_without_apikey === true;
 
   isHosted = ENV.JUNCTION_SLUG !== 'junction';
-
-  get trash() {
-    return this.types.json.modules.deleted_record;
-  }
 
   @action
   update(key, event) {
@@ -81,8 +75,8 @@ export default class SettingsComponent extends Component {
         </Setting>
         <Setting
           @for="setting-soft-delete"
-          @name="Keep deleted objects"
-          @help="A deleted object moves to the trash and can be restored."
+          @name="Move deleted records to trash"
+          @help="Records in the trash can be restored."
         >
           <Toggle
             id="setting-soft-delete"
@@ -101,16 +95,6 @@ export default class SettingsComponent extends Component {
             @onToggle={{fn this.set "blocksPublic"}}
           />
         </Setting>
-        {{#if this.trash}}
-          <LinkTo
-            @route="desk.track.index"
-            @model="deleted_record"
-            class="row row-line"
-          >
-            <span class="row-title">Deleted objects</span>
-            <span class="muted">{{this.track.count this.trash}}</span>
-          </LinkTo>
-        {{/if}}
       </:default>
       <:foot>
         <AsyncButton class="button" @onClick={{this.save}}>Save</AsyncButton>

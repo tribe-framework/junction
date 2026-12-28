@@ -4,6 +4,8 @@ import { tracked } from '@glimmer/tracking';
 
 const LENGTH = 5;
 
+const SOURCES = { uploads: 'file_record', trash: 'deleted_record' };
+
 export default class FeedService extends Service {
   @service object;
   @service store;
@@ -11,6 +13,7 @@ export default class FeedService extends Service {
 
   @tracked tab = 'latest';
   @tracked records = null;
+  @tracked source = null;
   request = 0;
 
   constructor() {
@@ -29,21 +32,27 @@ export default class FeedService extends Service {
     const { tab } = this;
     if (tab === 'tracks') return;
     const request = ++this.request;
+    const source = SOURCES[tab] ?? null;
+    const slugs = source ? [source] : this.types.tracks.map(({ slug }) => slug);
+    const filter = ['pending', 'draft'].includes(tab)
+      ? { filter: { content_privacy: tab } }
+      : {};
     const isOldestFirst = tab === 'pending';
     const results = await Promise.all(
-      this.types.tracks.map((track) =>
+      slugs.map((slug) =>
         this.store
-          .query(track.slug, {
+          .query(slug, {
             show_public_objects_only: false,
             sort: isOldestFirst ? 'updated_on' : '-updated_on',
             page: { limit: LENGTH },
-            ...(tab === 'latest' ? {} : { filter: { content_privacy: tab } }),
+            ...filter,
           })
           .catch(() => []),
       ),
     );
     if (request !== this.request) return;
     const order = isOldestFirst ? 1 : -1;
+    this.source = source;
     this.records = results
       .flatMap((result) => [...result])
       .filter((record) => record.id !== '0')

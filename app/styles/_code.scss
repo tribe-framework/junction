@@ -102,8 +102,11 @@
   }
 }
 
+.code-log {
+  padding-inline: 16px;
+}
+
 .code-root:fullscreen {
-  padding-inline: 8px;
   background: var(--ground);
   overflow: auto;
 }

@@ -52,7 +52,8 @@ export default class TrayService extends Service {
     if (TITLES[name]) return TITLES[name];
     const { slug, type, id } = params;
     const track = this.types.json.modules[slug ?? type];
-    if (name.startsWith('desk.track.')) return track?.plural ?? slug;
+    if (name.startsWith('desk.track.'))
+      return track ? this.types.pluralOf(track) : slug;
     const title =
       id === 'new'
         ? `New ${track?.name ?? type}`
