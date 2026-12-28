@@ -42,7 +42,7 @@ export default defineConfig(({ mode }) => {
       ...(liveTribe
         ? {
             proxy: {
-              '^/(api|auth|uploads|search|upgrades|applications|code|git)\\.php': toLiveTribe,
+              '^/(api|auth|uploads|search|upgrades|applications|code|git|visitors)\\.php': toLiveTribe,
               '^/uploads/': toLiveTribe,
             },
           }

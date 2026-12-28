@@ -4,22 +4,66 @@ import { LinkTo } from '@ember/routing';
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { htmlSafe } from '@ember/template';
+import { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import eq from 'ember-truth-helpers/helpers/eq';
-import SAMPLE from '../../utils/sample-visitors.js';
+import ENV from 'junction/config/environment';
+import labelsOf from '../../utils/visitor-labels.js';
 
-const RANGES = ['Hours', 'Days', 'Weeks', 'Months'];
-const LABEL_EVERY = { Hours: 5, Days: 7, Weeks: 3, Months: 2 };
-const STEPS = [10, 20, 50, 75, 100, 200, 400, 500, 1000, 1500, 2000];
+const RANGES = ['Realtime', 'Hours', 'Days', 'Weeks', 'Months'];
+const LABEL_EVERY = { Realtime: 10, Hours: 5, Days: 7, Weeks: 3, Months: 2 };
+const REFRESH_MS = 30000;
 
 const format = (number) => number.toLocaleString('en-IN');
 
 export default class VisitorsComponent extends Component {
+  @service auth;
+
   @tracked range = 'Days';
   @tracked hovered = null;
+  @tracked points = [];
+  @tracked online = null;
+  @tracked isAvailable = Boolean(ENV.PLAUSIBLE_EMBED_URL);
+  timer = null;
 
-  get points() {
-    return SAMPLE[this.range];
+  constructor(owner, args) {
+    super(owner, args);
+    if (this.isAvailable) this.load();
+  }
+
+  willDestroy() {
+    super.willDestroy(...arguments);
+    clearTimeout(this.timer);
+  }
+
+  async load() {
+    const { range } = this;
+    let data = null;
+    try {
+      const response = await fetch(
+        this.auth.tribeUrl(`/visitors.php?range=${range.toLowerCase()}`),
+        { headers: { Accept: 'application/json' } },
+      );
+      data = await response.json();
+    } catch {
+      data = null;
+    }
+    if (this.isDestroying || range !== this.range) return;
+
+    if (data?.status === 'success' && data.points.length > 1) {
+      this.points = data.points.map(({ date, value }) => ({
+        value,
+        ...labelsOf(range, date),
+      }));
+      this.online = data.current ?? null;
+    } else if (!this.points.length) {
+      this.isAvailable = false;
+      return;
+    }
+    if (range === 'Realtime') {
+      clearTimeout(this.timer);
+      this.timer = setTimeout(() => this.load(), REFRESH_MS);
+    }
   }
 
   get last() {
@@ -31,17 +75,33 @@ export default class VisitorsComponent extends Component {
   }
 
   get step() {
-    return STEPS.find((step) => step * 2 >= this.peak);
+    const half = Math.max(this.peak, 2) / 2;
+    const base = 10 ** Math.floor(Math.log10(half));
+    return [1, 2, 5, 10]
+      .map((factor) => factor * base)
+      .find((step) => step >= half);
   }
 
   get current() {
     return this.points[this.hovered ?? this.last];
   }
 
+  get isOnline() {
+    return this.range === 'Realtime' && this.hovered === null;
+  }
+
+  get currentValue() {
+    if (!this.points.length) return '\u00a0';
+    return format(this.isOnline ? this.online : this.current.value);
+  }
+
   get currentLabel() {
+    if (!this.points.length) return 'Loading';
+    if (this.isOnline) return 'online in the last 5 minutes';
     const isLast = (this.hovered ?? this.last) === this.last;
-    const suffix = isLast && this.range !== 'Hours' ? ', so far' : '';
-    return `${this.current.label}${suffix}. Sample data`;
+    const suffix =
+      isLast && !['Realtime', 'Hours'].includes(this.range) ? ', so far' : '';
+    return `${this.current.label}${suffix}`;
   }
 
   x = (index) => (index / this.last) * 100;
@@ -88,17 +148,22 @@ export default class VisitorsComponent extends Component {
   }
 
   get summary() {
-    return `Sample visitors by ${this.range.toLowerCase()}, highest ${format(this.peak)}`;
+    return `Visitors, ${this.range.toLowerCase()}, highest ${format(this.peak)}`;
   }
 
   @action
   show(range) {
+    if (range === this.range) return;
+    clearTimeout(this.timer);
     this.range = range;
     this.hovered = null;
+    this.points = [];
+    this.load();
   }
 
   @action
   hover(event) {
+    if (!this.points.length) return;
     const box = event.currentTarget.getBoundingClientRect();
     const index = Math.round(
       ((event.clientX - box.left) / box.width) * this.last,
@@ -112,58 +177,69 @@ export default class VisitorsComponent extends Component {
   }
 
   <template>
-    <section aria-labelledby="visitors-title">
-      <div class="section-head">
-        <h2 id="visitors-title" class="section-title">Visitors</h2>
-        <div class="choices" role="group" aria-label="Show visitors by">
-          {{#each RANGES as |range|}}
-            <button
-              type="button"
-              class="choice"
-              aria-pressed="{{eq range this.range}}"
-              {{on "click" (fn this.show range)}}
-            >{{range}}</button>
-          {{/each}}
+    {{#if this.isAvailable}}
+      <section aria-labelledby="visitors-title">
+        <div class="section-head">
+          <h2 id="visitors-title" class="section-title">Visitors</h2>
+          <div class="choices" role="group" aria-label="Show visitors by">
+            {{#each RANGES as |range|}}
+              <button
+                type="button"
+                class="choice"
+                aria-pressed="{{eq range this.range}}"
+                {{on "click" (fn this.show range)}}
+              >{{range}}</button>
+            {{/each}}
+          </div>
         </div>
-      </div>
 
-      <div class="section-head">
-        <div class="chart-now" aria-live="polite">
-          <span class="chart-value">{{format this.current.value}}</span>
-          <span class="muted">{{this.currentLabel}}</span>
+        <div class="section-head">
+          <div class="chart-now" aria-live="polite">
+            <span class="chart-value">{{this.currentValue}}</span>
+            <span class="muted">{{this.currentLabel}}</span>
+          </div>
+          <LinkTo @route="desk.analytics" class="text-button link">
+            View complete analytics
+          </LinkTo>
         </div>
-        <LinkTo @route="desk.analytics" class="text-button link">
-          View complete analytics
-        </LinkTo>
-      </div>
 
-      <div
-        class="chart"
-        {{on "pointermove" this.hover}}
-        {{on "pointerleave" this.unhover}}
-      >
-        {{#each this.gridLines as |line|}}
-          <div class="chart-grid" aria-hidden="true" style={{line.style}}><span
-              class="muted"
-            >{{line.label}}</span></div>
-        {{/each}}
-        <svg
-          class="chart-line"
-          role="img"
-          aria-label={{this.summary}}
-          viewBox="0 0 100 100"
-          preserveAspectRatio="none"
-        ><path d={{this.path}} vector-effect="non-scaling-stroke"></path></svg>
-        {{#unless (eq this.hovered null)}}
-          <div class="chart-cross" style={{this.lineStyle}}></div>
-        {{/unless}}
-        <div class="chart-dot" style={{this.dotStyle}}></div>
-      </div>
-      <div class="chart-ticks muted" aria-hidden="true">
-        {{#each this.ticks as |tick|}}
-          <span style={{tick.style}}>{{tick.tick}}</span>
-        {{/each}}
-      </div>
-    </section>
+        <div
+          class="chart"
+          {{on "pointermove" this.hover}}
+          {{on "pointerleave" this.unhover}}
+        >
+          {{#if this.points.length}}
+            {{#each this.gridLines as |line|}}
+              <div
+                class="chart-grid"
+                aria-hidden="true"
+                style={{line.style}}
+              ><span class="muted">{{line.label}}</span></div>
+            {{/each}}
+            <svg
+              class="chart-line"
+              role="img"
+              aria-label={{this.summary}}
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+            ><path
+                d={{this.path}}
+                vector-effect="non-scaling-stroke"
+              ></path></svg>
+            {{#unless (eq this.hovered null)}}
+              <div class="chart-cross" style={{this.lineStyle}}></div>
+            {{/unless}}
+            <div class="chart-dot" style={{this.dotStyle}}></div>
+          {{/if}}
+        </div>
+        <div class="chart-ticks muted" aria-hidden="true">
+          {{#if this.points.length}}
+            {{#each this.ticks as |tick|}}
+              <span style={{tick.style}}>{{tick.tick}}</span>
+            {{/each}}
+          {{/if}}
+        </div>
+      </section>
+    {{/if}}
   </template>
 }

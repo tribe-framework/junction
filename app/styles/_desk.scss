@@ -186,6 +186,10 @@
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   gap: 40px 88px;
   margin-top: 44px;
+
+  > :only-child {
+    grid-column: 1 / -1;
+  }
 }
 
 .desk-overview .choices {
