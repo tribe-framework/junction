@@ -434,7 +434,7 @@ export default class VersionsComponent extends Component {
             <p class="muted">Update Tribe once below to enable Update all.</p>
           {{/unless}}
           <details>
-            <summary>Update separately</summary>
+            <summary class="mt-3">Update separately</summary>
             <div class="actions">
               <button
                 type="button"
