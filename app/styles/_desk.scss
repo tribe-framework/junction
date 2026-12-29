@@ -330,23 +330,14 @@
   place-items: center;
   width: var(--ring-size);
   height: var(--ring-size);
-  border: 2px solid var(--build-accent);
-  border-radius: 50%;
-  background: var(--ground);
   touch-action: none;
   user-select: none;
-
-  svg {
-    width: 76%;
-    height: auto;
-    fill: var(--build-accent);
-    transform: rotate(calc(var(--lift) * -90deg));
-    transition: transform 0.3s ease-out;
-  }
+  transform: rotate(calc(var(--lift) * -90deg));
+  transition: transform 0.3s ease-out;
 }
 
 .build[data-dragged],
-.build[data-dragged] .ring svg {
+.build[data-dragged] .ring {
   transition: none;
 }
 
@@ -588,7 +579,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ui .build,
-  .ui .ring svg {
+  .ui .ring {
     transition: none;
   }
 }
