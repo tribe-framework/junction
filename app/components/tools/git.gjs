@@ -6,6 +6,7 @@ import { on } from '@ember/modifier';
 import { fn, get } from '@ember/helper';
 import { TrackedObject } from 'tracked-built-ins';
 import eq from 'ember-truth-helpers/helpers/eq';
+import ENV from 'junction/config/environment';
 import junctionName from '../../utils/junction-name.js';
 import TrayPage from '../tray/page.gjs';
 import CopyButton from '../ui/copy-button.gjs';
@@ -38,7 +39,7 @@ export default class GitComponent extends Component {
   }
 
   get username() {
-    return 'junction';
+    return ENV.JUNCTION_SLUG;
   }
 
   get tokenLabel() {
