@@ -8,10 +8,7 @@ import Tray from '../components/tray/shell.gjs';
 <template>
   {{pageTitle "Home"}}
 
-  <div
-    class="ui desk {{if @controller.tray.isBuildOpen 'desk-building'}}"
-    {{on "click" @controller.tray.startFresh capture=true}}
-  >
+  <div class="ui desk" {{on "click" @controller.tray.startFresh capture=true}}>
     <Header />
 
     <main class="gutter desk-main">

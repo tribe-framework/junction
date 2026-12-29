@@ -16,9 +16,9 @@ export default class LightsService extends Service {
     this.apply();
   }
 
-  apply() {
+  apply(isDim = this.isDim) {
     const { dataset } = document.documentElement;
-    dataset.view = this.isDim ? 'dim' : 'lights-on';
-    dataset.bsTheme = this.isDim ? 'dark' : 'light';
+    dataset.view = isDim ? 'dim' : 'lights-on';
+    dataset.bsTheme = isDim ? 'dark' : 'light';
   }
 }

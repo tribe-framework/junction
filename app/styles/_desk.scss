@@ -3,6 +3,7 @@
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  overflow: clip;
   background: var(--ground);
 }
 
@@ -40,11 +41,6 @@
 .desk-main {
   flex: 1 0 auto;
   padding-block: 28px 64px;
-}
-
-.desk-building .desk-main {
-  flex: none;
-  padding-bottom: 40px;
 }
 
 .ask {
@@ -280,6 +276,7 @@
 }
 
 .ui .build {
+  --lift: 0;
   --ink: var(--build-ink);
   --muted: var(--build-muted);
   --line: var(--build-line);
@@ -293,42 +290,71 @@
   padding-block: 30px;
   background: var(--build);
   color: var(--ink);
+  transform: translateY(calc(var(--lift) * (100% - 90dvh)));
+  transition: transform 0.3s ease-out;
 
   :focus-visible {
     outline-color: var(--build-accent);
   }
 }
 
-.ui.desk-building .build {
-  position: relative;
-  flex: 1 0 auto;
+.ui .build-open {
+  --lift: 1;
+}
+
+.build-edge {
+  position: absolute;
+  inset: -10px 0 auto;
+  height: 20px;
+  cursor: ns-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.build-panel {
+  position: absolute;
+  inset: calc(100% - 1px) 0 auto;
+  height: calc(90dvh - 100% + 1px);
+  padding-block: 15px 30px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--build);
 }
 
 .ui .ring {
+  --ring-size: 56px;
   position: absolute;
-  top: -32px;
+  top: calc(var(--ring-size) / -2);
   inset-inline-end: var(--gutter);
-  width: 148px;
-  height: 64px;
+  display: grid;
+  place-items: center;
+  width: var(--ring-size);
+  height: var(--ring-size);
+  border: 2px solid var(--build-accent);
+  border-radius: 50%;
+  background: var(--ground);
+  touch-action: none;
+  user-select: none;
 
   svg {
-    display: block;
+    width: 76%;
+    height: auto;
+    fill: var(--build-accent);
+    transform: rotate(calc(var(--lift) * -90deg));
+    transition: transform 0.3s ease-out;
   }
 }
 
-.ring-top {
-  fill: var(--ring-top);
-}
-
-.ring-bottom {
-  fill: var(--ring-bottom);
+.build[data-dragged],
+.build[data-dragged] .ring svg {
+  transition: none;
 }
 
 .build-bar {
   display: flex;
   align-items: baseline;
   gap: 36px;
-  padding-inline-end: 164px;
+  padding-inline-end: 92px;
 }
 
 .ui .build-title .text-button {
@@ -346,7 +372,7 @@
 }
 
 .ui .tool-links .text-button {
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 500;
 }
 
@@ -354,7 +380,6 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 32px 48px;
-  margin-top: 44px;
 }
 
 .ui .build-notice {
@@ -495,13 +520,7 @@
 
 @media (max-height: 820px) {
   .ui .ring {
-    top: 23px;
-    width: 111px;
-    height: 48px;
-  }
-
-  html[data-view="lights-on"] .ring-top {
-    fill: var(--build-ink);
+    --ring-size: 48px;
   }
 }
 
@@ -536,24 +555,24 @@
   }
 
   .ui .ring {
-    top: 24px;
-    inset-inline-end: 16px;
-    width: 93px;
-    height: 40px;
-  }
-
-  html[data-view="lights-on"] .ring-top {
-    fill: var(--build-ink);
+    --ring-size: 48px;
   }
 
   .build-bar {
     flex-direction: column;
-    gap: 14px;
+    gap: 6px;
     padding-inline-end: 0;
   }
 
   .ui .build {
-    position: relative;
+    padding-block: 18px 10px;
+  }
+
+  .tool-links {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 
   .ui .build .tool-links .text-button {
@@ -564,5 +583,12 @@
 @media (max-width: 560px) {
   .ui .header-project {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui .build,
+  .ui .ring svg {
+    transition: none;
   }
 }

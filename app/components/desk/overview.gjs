@@ -5,19 +5,16 @@ import Start from './start.gjs';
 import Visitors from './visitors.gjs';
 
 export default class DeskOverviewComponent extends Component {
-  @service tray;
   @service types;
 
   <template>
-    {{#unless this.tray.isBuildOpen}}
-      <div class="desk-overview">
-        <Visitors />
-        {{#if this.types.hasTracks}}
-          <Objects />
-        {{else}}
-          <Start />
-        {{/if}}
-      </div>
-    {{/unless}}
+    <div class="desk-overview">
+      <Visitors />
+      {{#if this.types.hasTracks}}
+        <Objects />
+      {{else}}
+        <Start />
+      {{/if}}
+    </div>
   </template>
 }

@@ -12,7 +12,7 @@ export default class ApplicationRoute extends Route {
   @service types;
 
   async beforeModel(transition) {
-    this.lights.apply();
+    this.lights.apply(transition.to?.name === 'auth' || this.lights.isDim);
     const needsLogin = !OPEN_ROUTES.includes(transition.to?.name);
     const isLoggedIn = needsLogin && (await this.auth.checkIfLoggedIn());
 
