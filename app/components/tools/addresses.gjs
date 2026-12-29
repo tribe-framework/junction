@@ -5,6 +5,7 @@ import { service } from '@ember/service';
 import { on } from '@ember/modifier';
 import { fn } from '@ember/helper';
 import not from 'ember-truth-helpers/helpers/not';
+import junctionName from '../../utils/junction-name.js';
 import TrayPage from '../tray/page.gjs';
 import CopyButton from '../ui/copy-button.gjs';
 import JobLog from './job-log.gjs';
@@ -138,7 +139,8 @@ export default class AddressesComponent extends Component {
       {{/if}}
 
       {{#if this.movesTo}}
-        <p class="notice">Junction moves to
+        <p class="notice">{{junctionName}}
+          moves to
           <a href={{this.movesTo}}>{{this.movesTo}}</a>. This page stops
           updating when the change is applied. Open the new address and sign in
           again.</p>
@@ -192,9 +194,8 @@ export default class AddressesComponent extends Component {
             {{/if}}
             {{#if this.slug}}
               A URL that you leave empty uses its address on
-              {{this.status.cfdns_domain}}. The Tribe address there keeps
-              working as TRIBE_API_URL_ALIAS when you set your own
-              TRIBE_API_URL.
+              {{this.status.cfdns_domain}}. The API address there keeps working
+              as TRIBE_API_URL_ALIAS when you set your own TRIBE_API_URL.
             {{/if}}</p>
           {{#if this.splitsLogin}}
             <p class="notice notice-danger">JUNCTION_URL and TRIBE_API_URL must

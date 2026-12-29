@@ -33,7 +33,7 @@ export default class ApplicationsCustomComponent extends Component {
     <section class="block">
       <div class="block-head">
         <h2 class="section-title">custom
-          <span class="muted">Served by Tribe at /custom/</span></h2>
+          <span class="muted">Served at /custom/</span></h2>
         <button
           type="button"
           class="text-button"

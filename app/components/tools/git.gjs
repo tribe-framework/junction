@@ -6,6 +6,7 @@ import { on } from '@ember/modifier';
 import { fn, get } from '@ember/helper';
 import { TrackedObject } from 'tracked-built-ins';
 import eq from 'ember-truth-helpers/helpers/eq';
+import junctionName from '../../utils/junction-name.js';
 import TrayPage from '../tray/page.gjs';
 import CopyButton from '../ui/copy-button.gjs';
 import GitCommits from './git-commits.gjs';
@@ -63,7 +64,7 @@ export default class GitComponent extends Component {
   }
 
   get existingCommands() {
-    return `git remote add tribe ${this.status.url}\ngit pull tribe ${this.status.branch} --no-rebase --allow-unrelated-histories\ngit push tribe HEAD:${this.status.branch}`;
+    return `git remote add server ${this.status.url}\ngit pull server ${this.status.branch} --no-rebase --allow-unrelated-histories\ngit push server HEAD:${this.status.branch}`;
   }
 
   get pendingData() {
@@ -201,7 +202,7 @@ export default class GitComponent extends Component {
   async setup() {
     if (
       !confirm(
-        'Start a new git history for this installation? An existing .git folder in the Tribe folder is deleted with its history and remotes. This cannot be undone. The files themselves do not change.',
+        'Start a new git history for this installation? An existing .git folder in the project folder is deleted with its history and remotes. This cannot be undone. The files themselves do not change.',
       )
     )
       return;
@@ -515,7 +516,7 @@ export default class GitComponent extends Component {
             </div>
             <p class="muted">New copy</p>
             <pre class="output">{{this.cloneCommand}}</pre>
-            <p class="muted">Existing Tribe folder</p>
+            <p class="muted">Existing project folder</p>
             <pre class="output">{{this.existingCommands}}</pre>
           </section>
 
@@ -546,15 +547,16 @@ export default class GitComponent extends Component {
             </section>
           {{/if}}
         {{else}}
-          <p>Tribe can host a git repository of this whole installation. You
-            push to it from your computer, and Sync exchanges the changes with
-            the live files.</p>
+          <p>{{junctionName}}
+            can host a git repository of this whole installation. You push to it
+            from your computer, and Sync exchanges the changes with the live
+            files.</p>
           <p class="muted">The history starts today. The first commit holds
             every file except those in
             <code>.gitignore</code>, such as
             <code>.env</code>
             and
-            <code>uploads</code>. If the Tribe folder already has a
+            <code>uploads</code>. If the project folder already has a
             <code>.git</code>
             folder, it is deleted with its history and remotes.</p>
           <button

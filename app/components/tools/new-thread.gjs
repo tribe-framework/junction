@@ -127,7 +127,7 @@ export default class NewThreadComponent extends Component {
       );
       this.preview = data.preview;
     } catch {
-      this.errorMessage = 'Could not reach Tribe.';
+      this.errorMessage = 'Could not reach the server.';
     } finally {
       this.isLoading = false;
     }

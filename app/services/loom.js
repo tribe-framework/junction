@@ -65,11 +65,11 @@ export default class LoomService extends Service {
       } else {
         this.loaded = null;
         this.errorMessage =
-          data.error_message ?? 'Tribe sent an invalid response.';
+          data.error_message ?? 'The server sent an invalid response.';
       }
     } catch {
       this.loaded = null;
-      this.errorMessage = 'Could not reach Tribe.';
+      this.errorMessage = 'Could not reach the server.';
     } finally {
       this.isLoading = false;
     }
@@ -85,7 +85,7 @@ export default class LoomService extends Service {
       }
       this.errorMessage = data.error_message ?? 'The request failed.';
     } catch {
-      this.errorMessage = 'Could not reach Tribe.';
+      this.errorMessage = 'Could not reach the server.';
     }
     return false;
   }

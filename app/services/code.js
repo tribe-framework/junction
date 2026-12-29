@@ -22,14 +22,14 @@ export default class CodeService extends Service {
     try {
       response = await fetch(`${this.apiUrl}/${url}`, options);
     } catch {
-      return { status: 'error', error_message: 'Could not reach Tribe.' };
+      return { status: 'error', error_message: 'Could not reach the server.' };
     }
     try {
       return await response.json();
     } catch {
       return {
         status: 'error',
-        error_message: `Tribe sent an invalid response (${response.status}).`,
+        error_message: `The server sent an invalid response (${response.status}).`,
       };
     }
   }

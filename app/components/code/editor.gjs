@@ -344,7 +344,7 @@ export default class CodeEditorComponent extends Component {
     if (this.isDestroying || query !== this.query) return;
     if (!this.report(data)) return;
     if (!data.results) {
-      this.errorMessage = 'Update Tribe to search in files.';
+      this.errorMessage = 'Update the framework to search in files.';
       return;
     }
     this.results = data.results;

@@ -109,7 +109,7 @@ export default class AuthService extends Service {
       const body = await response?.json().catch(() => null);
       alert(
         body?.error ??
-          `Login failed. Tribe responded with ${response?.status ?? 'no response'}.`,
+          `Login failed. The server responded with ${response?.status ?? 'no response'}.`,
       );
     }
   }

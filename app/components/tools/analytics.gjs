@@ -27,7 +27,7 @@ export default class AnalyticsComponent extends Component {
       {{else}}
         <p class="muted">Set
           <code>PLAUSIBLE_EMBED_URL</code>
-          in Tribe's
+          in the server's
           <code>.env</code>
           and run
           <code>docker compose up -d</code>

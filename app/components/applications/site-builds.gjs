@@ -337,7 +337,7 @@ export default class ApplicationsSiteBuildsComponent extends Component {
           <code>DIST_URL</code>
           or
           <code>DIST_PHP_URL</code>
-          in Tribe's
+          in the server's
           <code>.env</code>
           and run
           <code>docker compose up -d</code>

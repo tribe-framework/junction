@@ -1,13 +1,16 @@
 import Component from '@glimmer/component';
 import { service } from '@ember/service';
+import junctionName from '../../utils/junction-name.js';
 import CodeSamples from '../ui/code-samples.gjs';
+
+const identifier = junctionName.replace(/\W/g, '');
 
 export default class ApiReferenceComponent extends Component {
   @service track;
 
   get javascriptSnippet() {
-    return `// Example of fetching data from your Junction API
-const fetchJunctionData = async () => {
+    return `// Example of fetching data from your ${junctionName} API
+const fetch${identifier}Data = async () => {
   const response = await fetch('${this.track.apiUrl}', {
     method: 'GET',
     headers: {
@@ -22,8 +25,8 @@ const fetchJunctionData = async () => {
   return await response.json();
 };
 
-// Example of creating data in your Junction API
-const createJunctionData = async (data) => {
+// Example of creating data in your ${junctionName} API
+const create${identifier}Data = async (data) => {
   const response = await fetch('${this.track.apiUrl}', {
     method: 'POST',
     headers: {
@@ -54,15 +57,15 @@ const createJunctionData = async (data) => {
 
 // GET usage example
 try {
-  const data = await fetchJunctionData();
-  console.log('Junction data:', data);
+  const data = await fetch${identifier}Data();
+  console.log('${junctionName} data:', data);
 } catch (error) {
-  console.error('Error fetching junction data:', error);
+  console.error('Error fetching ${junctionName} data:', error);
 }
 
 // POST usage example
 try {
-  const newData = await createJunctionData({
+  const newData = await create${identifier}Data({
     title: 'New ${this.track.current.name}',
     privacy: 'public'
   });

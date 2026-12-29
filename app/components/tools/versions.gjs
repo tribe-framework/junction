@@ -4,6 +4,8 @@ import { tracked } from '@glimmer/tracking';
 import { on } from '@ember/modifier';
 import { service } from '@ember/service';
 import ENV from 'junction/config/environment';
+import { concat } from '@ember/helper';
+import junctionName from '../../utils/junction-name.js';
 import TrayPage from '../tray/page.gjs';
 import Version from './version.gjs';
 import JobLog from './job-log.gjs';
@@ -152,9 +154,9 @@ export default class VersionsComponent extends Component {
 
   get pendingUpdates() {
     return [
-      ['Tribe', this.framework],
-      ['Tribe core', this.tribe],
-      ['Junction', this.junction],
+      ['Framework', this.framework],
+      ['Core', this.tribe],
+      [junctionName, this.junction],
     ]
       .filter(([, item]) => item?.available && item.update_available)
       .map(([label, item]) => `${label} to ${item.latest.tag}`);
@@ -260,7 +262,7 @@ export default class VersionsComponent extends Component {
         this.errorMessage = data.error_message ?? 'Could not load versions.';
       }
     } catch {
-      this.errorMessage = 'Could not reach Tribe.';
+      this.errorMessage = 'Could not reach the server.';
     } finally {
       this.isLoading = false;
     }
@@ -299,7 +301,7 @@ export default class VersionsComponent extends Component {
       }
     } catch {
       this.errorMessage =
-        'Lost contact with Tribe. Reopen Versions to see the current state.';
+        'Lost contact with the server. Reopen Versions to see the current state.';
     } finally {
       this.runningAction = null;
     }
@@ -309,7 +311,7 @@ export default class VersionsComponent extends Component {
   upgradeAll() {
     this.run(
       'upgrade_all',
-      `Update ${this.pendingUpdates.join(', ')}? A Tribe update replaces everything except .env, docker-compose.yml, logs, applications, uploads and config/mysql/my.cnf, and can restart the containers. The current versions are kept for one revert.`,
+      `Update ${this.pendingUpdates.join(', ')}? A framework update replaces everything except .env, docker-compose.yml, logs, applications, uploads and config/mysql/my.cnf, and can restart the containers. The current versions are kept for one revert.`,
     );
   }
 
@@ -317,7 +319,7 @@ export default class VersionsComponent extends Component {
   upgradeJunction() {
     this.run(
       'upgrade_junction',
-      `Update Junction to ${this.junction.latest.tag}? The current version is kept for one revert.`,
+      `Update ${junctionName} to ${this.junction.latest.tag}? The current version is kept for one revert.`,
     );
   }
 
@@ -325,7 +327,7 @@ export default class VersionsComponent extends Component {
   buildJunction() {
     this.run(
       'build_junction',
-      `Build a custom Junction from ${this.custom.latest?.tag ?? 'the latest tag'} with the files in applications/junction? The build runs in the background and takes several minutes. The installed Junction does not change until you update it.`,
+      `Build a custom ${junctionName} from ${this.custom.latest?.tag ?? 'the latest tag'} with the files in applications/junction? The build runs in the background and takes several minutes. The installed ${junctionName} does not change until you update it.`,
     );
   }
 
@@ -333,7 +335,7 @@ export default class VersionsComponent extends Component {
   upgradeFramework() {
     this.run(
       'upgrade_framework',
-      `Update Tribe to ${this.framework.latest.tag}? Everything except .env, docker-compose.yml, logs, applications, uploads and config/mysql/my.cnf is replaced, and the containers can restart. The current version is kept for one revert.`,
+      `Update the framework to ${this.framework.latest.tag}? Everything except .env, docker-compose.yml, logs, applications, uploads and config/mysql/my.cnf is replaced, and the containers can restart. The current version is kept for one revert.`,
     );
   }
 
@@ -342,7 +344,7 @@ export default class VersionsComponent extends Component {
     const previous = this.frameworkPrevious;
     this.run(
       'revert_framework',
-      `Revert Tribe to ${previous.label} from ${previous.date}? The current version is not kept after the revert.`,
+      `Revert the framework to ${previous.label} from ${previous.date}? The current version is not kept after the revert.`,
     );
   }
 
@@ -350,7 +352,7 @@ export default class VersionsComponent extends Component {
   upgradeTribe() {
     this.run(
       'upgrade_tribe',
-      `Update Tribe core to ${this.tribe.latest.tag}? The current version is kept for one revert.`,
+      `Update the core to ${this.tribe.latest.tag}? The current version is kept for one revert.`,
     );
   }
 
@@ -359,7 +361,7 @@ export default class VersionsComponent extends Component {
     const previous = this.junctionPrevious;
     this.run(
       'revert_junction',
-      `Revert Junction to ${previous.label} from ${previous.date}? The current version is not kept after the revert.`,
+      `Revert ${junctionName} to ${previous.label} from ${previous.date}? The current version is not kept after the revert.`,
     );
   }
 
@@ -368,7 +370,7 @@ export default class VersionsComponent extends Component {
     const previous = this.tribePrevious;
     this.run(
       'revert_tribe',
-      `Revert Tribe core to ${previous.label} from ${previous.date}? The current version is not kept after the revert.`,
+      `Revert the core to ${previous.label} from ${previous.date}? The current version is not kept after the revert.`,
     );
   }
 
@@ -390,7 +392,7 @@ export default class VersionsComponent extends Component {
                 type="button"
                 class="text-button link"
                 {{on "click" this.reload}}
-              >Reload Junction</button>
+              >Reload {{junctionName}}</button>
             {{/if}}</p>
         {{/if}}
         {{#if this.errorMessage}}
@@ -412,7 +414,7 @@ export default class VersionsComponent extends Component {
 
       {{#if this.status}}
         {{#if (not this.status.ready)}}
-          <p class="notice">The backups folder is not available to Tribe.
+          <p class="notice">The backups folder is not available to the server.
             Upgrades stay disabled until
             <code>uploads/.versions</code>
             is mounted at
@@ -431,7 +433,8 @@ export default class VersionsComponent extends Component {
               "Update all"
             }}</button>
           {{#unless this.status.upgrade_all}}
-            <p class="muted">Update Tribe once below to enable Update all.</p>
+            <p class="muted">Update the framework once below to enable Update
+              all.</p>
           {{/unless}}
           <details>
             <summary class="mt-3">Update separately</summary>
@@ -444,8 +447,8 @@ export default class VersionsComponent extends Component {
                 {{on "click" this.upgradeFramework}}
               >{{if
                   (eq this.runningAction "upgrade_framework")
-                  "Updating Tribe"
-                  "Update Tribe"
+                  "Updating framework"
+                  "Update framework"
                 }}</button>
               <button
                 type="button"
@@ -454,8 +457,8 @@ export default class VersionsComponent extends Component {
                 {{on "click" this.upgradeTribe}}
               >{{if
                   (eq this.runningAction "upgrade_tribe")
-                  "Updating Tribe core"
-                  "Update Tribe core"
+                  "Updating core"
+                  "Update core"
                 }}</button>
               <button
                 type="button"
@@ -464,15 +467,15 @@ export default class VersionsComponent extends Component {
                 {{on "click" this.upgradeJunction}}
               >{{if
                   (eq this.runningAction "upgrade_junction")
-                  "Updating Junction"
-                  "Update Junction"
+                  (concat "Updating " junctionName)
+                  (concat "Update " junctionName)
                 }}</button>
             </div>
           </details>
         </section>
 
         <Version
-          @title="Tribe framework"
+          @title="Framework"
           @package={{this.framework}}
           @isUpToDate={{this.frameworkUpToDate}}
           @previous={{this.frameworkPrevious}}
@@ -483,12 +486,12 @@ export default class VersionsComponent extends Component {
             <p class="danger">The project folder is not mounted or not writable
               at
               <code>/var/www/project</code>
-              in the Tribe container.</p>
+              in the API container.</p>
           {{/if}}
         </Version>
 
         <Version
-          @title="Junction"
+          @title={{junctionName}}
           @source={{this.junctionSource}}
           @package={{this.junction}}
           @latestLabel={{this.junctionLatestLabel}}
@@ -498,15 +501,15 @@ export default class VersionsComponent extends Component {
           @isBusy={{this.isBusy}}
         >
           {{#if (not this.junction.available)}}
-            <p class="danger">Junction dist is not mounted in the Tribe
-              container.</p>
+            <p class="danger">{{junctionName}}
+              dist is not mounted in the API container.</p>
           {{/if}}
         </Version>
 
         {{#if this.custom}}
           <section class="block">
             <div class="block-head">
-              <h2 class="section-title">Custom Junction build</h2>
+              <h2 class="section-title">Custom {{junctionName}} build</h2>
               <button
                 type="button"
                 class="button {{unless this.canBuild 'button-quiet'}}"
@@ -531,7 +534,7 @@ export default class VersionsComponent extends Component {
                   None yet
                 {{/if}}
               </dd>
-              <dt>Latest Junction tag</dt>
+              <dt>Latest {{junctionName}} tag</dt>
               <dd>
                 {{#if this.custom.latest}}
                   <a
@@ -572,7 +575,7 @@ export default class VersionsComponent extends Component {
         {{/if}}
 
         <Version
-          @title="Tribe core"
+          @title="Core"
           @package={{this.tribe}}
           @isUpToDate={{this.tribeUpToDate}}
           @previous={{this.tribePrevious}}
@@ -584,7 +587,8 @@ export default class VersionsComponent extends Component {
               previous version above.</p>
           {{/if}}
           {{#if (not this.tribe.available)}}
-            <p class="danger">Tribe's vendor folder is not writable by php-fpm.</p>
+            <p class="danger">The core's vendor folder is not writable by
+              php-fpm.</p>
           {{/if}}
         </Version>
       {{else if this.isLoading}}

@@ -4,10 +4,14 @@ import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { on } from '@ember/modifier';
 import { fn } from '@ember/helper';
+import junctionName, { nameFromSlug } from '../../utils/junction-name.js';
 import TrayPage from '../tray/page.gjs';
 import not from 'ember-truth-helpers/helpers/not';
 import NewThread from './new-thread.gjs';
 import JobLog from './job-log.gjs';
+
+const threadName = (thread) =>
+  thread.junction_slug ? nameFromSlug(thread.junction_slug) : junctionName;
 
 export default class ThreadsComponent extends Component {
   @service loom;
@@ -102,8 +106,8 @@ export default class ThreadsComponent extends Component {
       {{#if (not this.loom.status)}}
         <p class="muted">Loading Threads</p>
       {{else if (not this.loom.isLoom)}}
-        <p>This Junction does not belong to a Loom. Threads are available when
-          the project's
+        <p>{{junctionName}}
+          does not belong to a Loom. Threads are available when the project's
           <code>docker-compose.yml</code>
           includes
           <code>config/docker-compose.loom.yml</code>.</p>
@@ -166,7 +170,7 @@ export default class ThreadsComponent extends Component {
                   href={{thread.urls.tribe}}
                   target="_blank"
                   rel="noopener noreferrer"
-                >Tribe</a>
+                >API</a>
               {{/if}}
               {{#if thread.urls.junction}}
                 <a
@@ -174,7 +178,7 @@ export default class ThreadsComponent extends Component {
                   href={{thread.urls.junction}}
                   target="_blank"
                   rel="noopener noreferrer"
-                >Junction</a>
+                >{{threadName thread}}</a>
               {{/if}}
               {{#if thread.urls.dist}}
                 <a

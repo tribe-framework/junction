@@ -144,7 +144,7 @@ export default class ApplicationsSlotComponent extends Component {
 
       {{#if this.showsForm}}
         <Dropzone
-          @label="an ember-tribe or static HTML folder"
+          @label="an Ember or static HTML folder"
           @onFile={{this.send}}
         />
 

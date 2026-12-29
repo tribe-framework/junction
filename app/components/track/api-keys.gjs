@@ -1,5 +1,6 @@
 import Component from '@glimmer/component';
 import ENV from 'junction/config/environment';
+import junctionName from '../../utils/junction-name.js';
 import CodeSamples from '../ui/code-samples.gjs';
 import CopyButton from '../ui/copy-button.gjs';
 
@@ -7,7 +8,7 @@ export default class ApiKeysComponent extends Component {
   apiUrl = ENV.TribeENV.API_URL;
 
   get javascriptSnippet() {
-    return `// Using fetch to access your Junction API
+    return `// Using fetch to access your ${junctionName} API
 const response = await fetch('${this.apiUrl}/api.php/webapp/0', {
   method: 'GET',
   headers: {
@@ -36,7 +37,7 @@ console.log(data);`;
   <template>
     <div class="inline">
       <span class="mono">{{this.apiUrl}}</span>
-      <CopyButton @text={{this.apiUrl}} @label="Copy Tribe URL" />
+      <CopyButton @text={{this.apiUrl}} @label="Copy API URL" />
     </div>
     <CodeSamples @samples={{this.samples}} />
   </template>

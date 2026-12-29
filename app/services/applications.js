@@ -186,7 +186,7 @@ export default class ApplicationsService extends Service {
         try {
           resolve(JSON.parse(xhr.responseText));
         } catch {
-          resolve({ error_message: 'Tribe sent an invalid response.' });
+          resolve({ error_message: 'The server sent an invalid response.' });
         }
       });
       xhr.addEventListener('error', () =>
