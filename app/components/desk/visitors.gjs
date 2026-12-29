@@ -13,6 +13,10 @@ import labelsOf from '../../utils/visitor-labels.js';
 const RANGES = ['Realtime', 'Hours', 'Days', 'Weeks', 'Months'];
 const LABEL_EVERY = { Realtime: 10, Hours: 5, Days: 7, Weeks: 3, Months: 2 };
 const REFRESH_MS = 30000;
+const SOURCE_TIPS = {
+  Direct:
+    'Visits that arrive without a referrer. These can come from messaging apps such as WhatsApp and Telegram, email apps, typed addresses, bookmarks, QR codes, PDFs and other documents, and sites that hide the referrer.',
+};
 
 const format = (number) => number.toLocaleString('en-IN');
 
@@ -22,6 +26,7 @@ export default class VisitorsComponent extends Component {
   @tracked range = 'Days';
   @tracked hovered = null;
   @tracked points = [];
+  @tracked sources = [];
   @tracked online = null;
   @tracked isAvailable = Boolean(ENV.PLAUSIBLE_EMBED_URL);
   timer = null;
@@ -54,6 +59,11 @@ export default class VisitorsComponent extends Component {
       this.points = data.points.map(({ date, value }) => ({
         value,
         ...labelsOf(range, date),
+      }));
+      this.sources = (data.sources ?? []).map(({ name, value }) => ({
+        name,
+        visitors: format(value),
+        tip: SOURCE_TIPS[name],
       }));
       this.online = data.current ?? null;
     } else if (!this.points.length) {
@@ -158,6 +168,7 @@ export default class VisitorsComponent extends Component {
     this.range = range;
     this.hovered = null;
     this.points = [];
+    this.sources = [];
     this.load();
   }
 
@@ -239,6 +250,21 @@ export default class VisitorsComponent extends Component {
             {{/each}}
           {{/if}}
         </div>
+
+        {{#if this.sources.length}}
+          <div class="chart-sources">
+            <h3 class="section-title">Top external sources</h3>
+            {{#each this.sources key="name" as |source|}}
+              <div class="row">
+                <span
+                  class="row-title"
+                  title={{source.tip}}
+                >{{source.name}}</span>
+                <span class="muted">{{source.visitors}}</span>
+              </div>
+            {{/each}}
+          </div>
+        {{/if}}
       </section>
     {{/if}}
   </template>

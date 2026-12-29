@@ -269,6 +269,16 @@
   }
 }
 
+.chart-sources {
+  margin-top: 24px;
+
+  [title] {
+    cursor: help;
+    text-decoration: underline dotted;
+    text-underline-offset: 4px;
+  }
+}
+
 .ui .build {
   --ink: var(--build-ink);
   --muted: var(--build-muted);
