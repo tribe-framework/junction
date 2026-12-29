@@ -276,7 +276,6 @@
 }
 
 .ui .build {
-  --lift: 0;
   --ink: var(--build-ink);
   --muted: var(--build-muted);
   --line: var(--build-line);
@@ -298,10 +297,6 @@
   }
 }
 
-.ui .build-open {
-  --lift: 1;
-}
-
 .build-edge {
   position: absolute;
   inset: -10px 0 auto;
@@ -321,8 +316,12 @@
   background: var(--build);
 }
 
+.build-partly-open .build-panel {
+  height: calc(var(--lift) * (90dvh - 100%) + 1px);
+}
+
 .ui .ring {
-  --ring-size: 56px;
+  --ring-size: 64.4px;
   position: absolute;
   top: calc(var(--ring-size) / -2);
   inset-inline-end: var(--gutter);
@@ -345,7 +344,7 @@
   display: flex;
   align-items: baseline;
   gap: 36px;
-  padding-inline-end: 92px;
+  padding-inline-end: 100px;
 }
 
 .ui .build-title .text-button {
@@ -511,7 +510,7 @@
 
 @media (max-height: 820px) {
   .ui .ring {
-    --ring-size: 48px;
+    --ring-size: 55.2px;
   }
 }
 
@@ -546,7 +545,7 @@
   }
 
   .ui .ring {
-    --ring-size: 48px;
+    --ring-size: 55.2px;
   }
 
   .build-bar {

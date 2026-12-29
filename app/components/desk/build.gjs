@@ -3,7 +3,8 @@ import { service } from '@ember/service';
 import { LinkTo } from '@ember/routing';
 import { on } from '@ember/modifier';
 import { tracked } from '@glimmer/tracking';
-import { modifier } from 'ember-modifier';
+import { htmlSafe } from '@ember/template';
+import grabbable from '../../modifiers/grabbable.js';
 import Attribution from './attribution.gjs';
 import BuildSites from './build-sites.gjs';
 import Ring from './ring.gjs';
@@ -11,13 +12,7 @@ import ToolLinks from './tool-links.gjs';
 
 const OPEN_HEIGHT = 0.9;
 const DRAG_START = 4;
-const FLICK_SPEED = 0.5;
-const FLICK_PAUSE = 100;
-
-const grabbable = modifier((handle, [onGrab]) => {
-  handle.addEventListener('pointerdown', onGrab);
-  return () => handle.removeEventListener('pointerdown', onGrab);
-});
+const STICK_DISTANCE = 0.1;
 
 export default class BuildComponent extends Component {
   @service tray;
@@ -26,14 +21,22 @@ export default class BuildComponent extends Component {
   @tracked isPanelShown = this.tray.isBuildOpen;
   isDragged = false;
 
+  get style() {
+    return htmlSafe(`--lift: ${this.tray.buildLift}`);
+  }
+
+  get isPartlyOpen() {
+    return this.tray.isBuildOpen && this.tray.buildLift < 1;
+  }
+
   toggle = ({ currentTarget }) => {
     if (this.isDragged) return;
-    this.settle(currentTarget.closest('.build'), !this.tray.isBuildOpen);
+    this.settle(currentTarget.closest('.build'), this.tray.isBuildOpen ? 0 : 1);
   };
 
-  settle = async (build, isOpen) => {
-    if (isOpen) this.isPanelShown = true;
-    if (isOpen !== this.tray.isBuildOpen) this.tray.toggleBuild();
+  settle = async (build, lift) => {
+    if (lift) this.isPanelShown = true;
+    this.tray.buildLift = lift;
     await new Promise(requestAnimationFrame);
     await Promise.allSettled(
       build.getAnimations().map(({ finished }) => finished),
@@ -56,8 +59,6 @@ export default class BuildComponent extends Component {
     const { signal } = listeners;
     let startLift = 0;
     let lift = 0;
-    let speed = 0;
-    let last = event;
 
     const move = (next) => {
       if (!this.isDragged) {
@@ -70,23 +71,18 @@ export default class BuildComponent extends Component {
       }
       lift = startLift + (startY - next.clientY) / travel;
       lift = Math.max(0, Math.min(1, lift));
-      build.style.setProperty('--lift', lift);
-      speed =
-        (last.clientY - next.clientY) /
-        Math.max(1, next.timeStamp - last.timeStamp);
-      last = next;
+      this.tray.buildLift = lift;
     };
 
-    const drop = ({ timeStamp }) => {
+    const drop = () => {
       listeners.abort();
       if (!this.isDragged) return;
-      const isFlicked =
-        Math.abs(speed) > FLICK_SPEED &&
-        timeStamp - last.timeStamp < FLICK_PAUSE;
+      const reach = (window.innerHeight * STICK_DISTANCE) / travel;
+      if (lift <= reach) lift = 0;
+      else if (lift >= 1 - reach) lift = 1;
       build.toggleAttribute('data-dragged', false);
-      build.style.removeProperty('--lift');
       setTimeout(() => (this.isDragged = false));
-      this.settle(build, isFlicked ? speed > 0 : lift > 0.5);
+      this.settle(build, lift);
     };
 
     handle.setPointerCapture(event.pointerId);
@@ -97,7 +93,8 @@ export default class BuildComponent extends Component {
 
   <template>
     <section
-      class="gutter build {{if this.tray.isBuildOpen 'build-open'}}"
+      class="gutter build {{if this.isPartlyOpen 'build-partly-open'}}"
+      style={{this.style}}
       aria-label="Build"
     >
       <div class="build-edge" {{grabbable this.grab}}></div>

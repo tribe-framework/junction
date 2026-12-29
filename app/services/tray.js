@@ -24,8 +24,8 @@ export default class TrayService extends Service {
   @service types;
 
   @tracked entries = [];
-  @tracked isBuildOpen = false;
-  @tracked isWide = false;
+  @tracked buildLift = 0;
+  @tracked width = null;
   hasUnsaved = false;
   isFresh = false;
 
@@ -37,6 +37,14 @@ export default class TrayService extends Service {
 
   get isOpen() {
     return this.entries.length > 0;
+  }
+
+  get isBuildOpen() {
+    return this.buildLift > 0;
+  }
+
+  get isWide() {
+    return this.width === 100;
   }
 
   get crumbs() {
@@ -73,7 +81,7 @@ export default class TrayService extends Service {
     this.isFresh = false;
     if (!route?.name.startsWith('desk.') || route.name === 'desk.index') {
       this.entries = [];
-      this.isWide = false;
+      this.width = null;
       return;
     }
     const params = { ...route.parent?.params, ...route.params };
@@ -107,7 +115,7 @@ export default class TrayService extends Service {
 
   @action
   close() {
-    this.router.transitionTo('desk.index');
+    return this.router.transitionTo('desk.index');
   }
 
   @action
@@ -127,13 +135,8 @@ export default class TrayService extends Service {
   }
 
   @action
-  toggleBuild() {
-    this.isBuildOpen = !this.isBuildOpen;
-  }
-
-  @action
   toggleWide() {
-    this.isWide = !this.isWide;
+    this.width = this.isWide ? null : 100;
   }
 
   confirmLeaving() {
