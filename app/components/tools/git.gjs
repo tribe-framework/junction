@@ -16,8 +16,10 @@ const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
 export default class GitComponent extends Component {
   @service code;
+  @service object;
 
   @tracked status = null;
+  @tracked branches = [];
   @tracked isWorking = false;
   @tracked errorMessage = null;
   @tracked successMessage = null;
@@ -64,13 +66,30 @@ export default class GitComponent extends Component {
     return `git remote add tribe ${this.status.url}\ngit pull tribe ${this.status.branch} --no-rebase --allow-unrelated-histories\ngit push tribe HEAD:${this.status.branch}`;
   }
 
+  get pendingData() {
+    return this.branches.filter(
+      (branch) =>
+        branch.kind === 'export' && branch.exists && branch.changes > 0,
+    );
+  }
+
+  get pastData() {
+    return this.branches.filter((branch) => !this.pendingData.includes(branch));
+  }
+
+  get hasPushed() {
+    return this.status.incoming.length > 0 || this.pendingData.length > 0;
+  }
+
   get summary() {
     const { changes_total: total, ahead, behind } = this.status;
-    if (!total && !ahead && !behind) return 'Everything is in sync.';
+    const data = this.pendingData.length;
+    if (!total && !ahead && !behind && !data) return 'Everything is in sync.';
     return [
       total && `${plural(total, 'uncommitted change')} on this server`,
       ahead && `${plural(ahead, 'commit')} to publish`,
       behind && `${plural(behind, 'pushed commit')} to apply`,
+      data && `${data} data ${data === 1 ? 'branch' : 'branches'} to apply`,
     ]
       .filter(Boolean)
       .join(', ');
@@ -116,6 +135,66 @@ export default class GitComponent extends Component {
   @action
   async load() {
     this.apply(await this.work(() => this.code.request('git.php')));
+    await this.loadData();
+  }
+
+  async loadData() {
+    if (!this.status?.ready) return;
+    const data = await this.code.request('data.php');
+    if (data.status === 'success') this.branches = data.branches;
+    else this.errorMessage = data.error_message;
+  }
+
+  async planData(branches) {
+    const plans = [];
+    const problems = [];
+    for (const { name } of branches) {
+      const plan = await this.code.request('data.php', {
+        action: 'preview',
+        branch: name,
+      });
+      if (plan.status === 'success') plans.push({ ...plan, name });
+      else problems.push(`${name}: ${plan.error_message}`);
+    }
+    return { plans, problems };
+  }
+
+  describePlan(plan) {
+    const steps = [
+      plan.create && `create ${plural(plan.create, 'record')}`,
+      plan.update && `overwrite ${plural(plan.update, 'record')}`,
+      plan.delete && `delete ${plural(plan.delete, 'record')}`,
+      plan.upload && `write ${plural(plan.upload, 'file')}`,
+      plan.kept && `keep ${plural(plan.kept, 'file')} that the branch removed`,
+    ].filter(Boolean);
+    return `${plan.name}: ${steps.join(', ') || 'nothing to change'}`;
+  }
+
+  async applyData(plans) {
+    const notes = [];
+    const problems = [];
+    for (const plan of plans) {
+      if (!plan.create && !plan.update && !plan.delete && !plan.upload)
+        continue;
+      const data = await this.code.request('data.php', {
+        action: 'push',
+        branch: plan.name,
+        tip: plan.tip,
+      });
+      if (data.status !== 'success') {
+        problems.push(`${plan.name}: ${data.error_message}`);
+        continue;
+      }
+      problems.push(...data.failed.map((entry) => `Not written: ${entry}`));
+      notes.push(
+        `Applied ${plan.name}. The earlier versions are in ${data.backup}.`,
+      );
+      data.events.forEach(({ type, event, id }) =>
+        this.object.callHook(type, event, id),
+      );
+    }
+    if (notes.length) await this.object.changed();
+    return { notes, problems };
   }
 
   @action
@@ -134,29 +213,84 @@ export default class GitComponent extends Component {
   @action
   async sync(event) {
     event.preventDefault();
+    const { plans, problems } = await this.work(() =>
+      this.planData(this.pendingData),
+    );
+    const { outside, outside_id: outsideId } = this.status;
+    const warnings = [
+      outside.length &&
+        `The pushed commits change files outside the applications folder:\n${outside.slice(0, 10).join('\n')}${outside.length > 10 ? `\nand ${outside.length - 10} more` : ''}`,
+      plans.length &&
+        `The database will change. The current versions are saved in a backup first.\n${plans.map((plan) => this.describePlan(plan)).join('\n')}`,
+    ].filter(Boolean);
+    if (
+      warnings.length &&
+      !confirm(`${warnings.join('\n\n')}\n\nContinue with the sync?`)
+    )
+      return;
+
     const data = await this.work(() =>
       this.code.request('git.php', {
         action: 'sync',
         message: this.message,
         resolutions: { ...this.resolutions },
         conflict_id: this.status.conflict_id ?? '',
+        accepted: outsideId ?? '',
       }),
     );
-    if (this.apply(data)) {
-      this.message = '';
-      this.successMessage = data.message;
-      this.advice = data.advice;
+    if (!this.apply(data)) {
+      const status = await this.code.request('git.php');
+      if (status.status === 'success') this.apply(status);
       return;
     }
-    const status = await this.code.request('git.php');
-    if (status.status === 'success') this.apply(status);
+    this.message = '';
+    const applied = await this.work(() => this.applyData(plans));
+    await this.loadData();
+    this.successMessage = data.message;
+    this.advice = [...applied.notes, ...data.advice];
+    this.errorMessage = [...problems, ...applied.problems].join(' ') || null;
+  }
+
+  @action
+  async restore(branch) {
+    const { plans, problems } = await this.work(() => this.planData([branch]));
+    if (problems.length) {
+      this.errorMessage = problems.join(' ');
+      return;
+    }
+    if (
+      !confirm(
+        `Restore the earlier versions? The current versions are saved in a new backup first.\n${this.describePlan(plans[0])}`,
+      )
+    )
+      return;
+    const applied = await this.work(() => this.applyData(plans));
+    this.opened = null;
+    await this.loadData();
+    this.successMessage = applied.notes.join(' ') || null;
+    this.errorMessage = applied.problems.join(' ') || null;
+  }
+
+  @action
+  async removeData(branch) {
+    if (
+      !confirm(
+        `Delete ${branch.name} from the hosted git? The database does not change. Copies that were already cloned remain.`,
+      )
+    )
+      return;
+    const data = await this.work(() =>
+      this.code.request('data.php', { action: 'delete', branch: branch.name }),
+    );
+    if (data.status === 'success') this.branches = data.branches;
+    else this.errorMessage = data.error_message;
   }
 
   @action
   async rotateToken() {
     if (
       !confirm(
-        'Create a new access token? The current token stops working on every computer that uses it, and the agent key is deleted.',
+        'Create a new access token? The current token stops working on every computer that uses it.',
       )
     )
       return;
@@ -326,7 +460,7 @@ export default class GitComponent extends Component {
             </section>
           {{/if}}
 
-          {{#if this.status.incoming.length}}
+          {{#if this.hasPushed}}
             <section class="block">
               <h2 class="section-title">Pushed, not applied yet</h2>
               <GitCommits
@@ -334,6 +468,16 @@ export default class GitComponent extends Component {
                 @isOpen={{this.isOpen}}
                 @onToggle={{this.toggle}}
                 @diff={{this.diff}}
+              />
+              <GitData
+                @branches={{this.pendingData}}
+                @url={{this.status.url}}
+                @isOpen={{this.isOpen}}
+                @onToggle={{this.toggle}}
+                @onDelete={{this.removeData}}
+                @deleteLabel="Discard"
+                @diff={{this.diff}}
+                @isWorking={{this.isWorking}}
               />
             </section>
           {{/if}}
@@ -375,12 +519,6 @@ export default class GitComponent extends Component {
             <pre class="output">{{this.existingCommands}}</pre>
           </section>
 
-          <GitData
-            @url={{this.status.url}}
-            @authUrl={{this.authUrl}}
-            @token={{this.status.token}}
-          />
-
           <section class="block">
             <h2 class="section-title">History</h2>
             <GitCommits
@@ -390,6 +528,23 @@ export default class GitComponent extends Component {
               @diff={{this.diff}}
             />
           </section>
+
+          {{#if this.pastData.length}}
+            <section class="block">
+              <h2 class="section-title">Data history</h2>
+              <GitData
+                @branches={{this.pastData}}
+                @url={{this.status.url}}
+                @isOpen={{this.isOpen}}
+                @onToggle={{this.toggle}}
+                @onRestore={{this.restore}}
+                @onDelete={{this.removeData}}
+                @deleteLabel="Delete"
+                @diff={{this.diff}}
+                @isWorking={{this.isWorking}}
+              />
+            </section>
+          {{/if}}
         {{else}}
           <p>Tribe can host a git repository of this whole installation. You
             push to it from your computer, and Sync exchanges the changes with
