@@ -9,6 +9,7 @@ import eq from 'ember-truth-helpers/helpers/eq';
 import TrayPage from '../tray/page.gjs';
 import CopyButton from '../ui/copy-button.gjs';
 import GitCommits from './git-commits.gjs';
+import GitData from './git-data.gjs';
 import GitDiff from './git-diff.gjs';
 
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
@@ -56,7 +57,7 @@ export default class GitComponent extends Component {
   }
 
   get cloneCommand() {
-    return `git clone ${this.status.url}`;
+    return `git clone --single-branch ${this.status.url}`;
   }
 
   get existingCommands() {
@@ -155,7 +156,7 @@ export default class GitComponent extends Component {
   async rotateToken() {
     if (
       !confirm(
-        'Create a new access token? The current token stops working on every computer that uses it.',
+        'Create a new access token? The current token stops working on every computer that uses it, and the agent key is deleted.',
       )
     )
       return;
@@ -164,6 +165,7 @@ export default class GitComponent extends Component {
     );
     if (data.status === 'success') {
       this.status = { ...this.status, token: data.token };
+      this.errorMessage = data.warning ?? null;
     } else {
       this.errorMessage = data.error_message;
     }
@@ -372,6 +374,12 @@ export default class GitComponent extends Component {
             <p class="muted">Existing Tribe folder</p>
             <pre class="output">{{this.existingCommands}}</pre>
           </section>
+
+          <GitData
+            @url={{this.status.url}}
+            @authUrl={{this.authUrl}}
+            @token={{this.status.token}}
+          />
 
           <section class="block">
             <h2 class="section-title">History</h2>
