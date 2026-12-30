@@ -7,6 +7,7 @@ import { fn, get } from '@ember/helper';
 import { TrackedObject } from 'tracked-built-ins';
 import eq from 'ember-truth-helpers/helpers/eq';
 import ENV from 'junction/config/environment';
+import { isPlainHttp, withToken } from '../../utils/git-access.js';
 import junctionName from '../../utils/junction-name.js';
 import TrayPage from '../tray/page.gjs';
 import CopyButton from '../ui/copy-button.gjs';
@@ -42,22 +43,20 @@ export default class GitComponent extends Component {
     return ENV.JUNCTION_SLUG;
   }
 
-  get tokenLabel() {
-    return this.showsToken ? this.status.token : '••••••••••••••••';
-  }
-
-  get authUrl() {
-    return this.status.url.replace(
-      /^(https?:\/\/)/i,
-      `$1${this.username}:${this.status.token}@`,
-    );
+  get tokens() {
+    const { url, token, read_token: readToken } = this.status;
+    return [
+      { level: 'read', title: 'Read-only token', token: readToken },
+      { level: 'deploy', title: 'All access token', token },
+    ].map((entry) => ({
+      ...entry,
+      label: this.showsToken ? entry.token : '••••••••••••••••',
+      url: withToken(url, this.username, entry.token),
+    }));
   }
 
   get isPlainHttp() {
-    return (
-      /^http:/i.test(this.status.url) &&
-      !/^http:\/\/(localhost|127\.0\.0\.1)[:/]/i.test(this.status.url)
-    );
+    return isPlainHttp(this.status.url);
   }
 
   get cloneCommand() {
@@ -289,18 +288,22 @@ export default class GitComponent extends Component {
   }
 
   @action
-  async rotateToken() {
+  async rotateToken(level) {
     if (
       !confirm(
-        'Create a new access token? The current token stops working on every computer that uses it.',
+        `Create a new ${level === 'read' ? 'read-only' : 'all access'} token? The current one stops working everywhere it is used.`,
       )
     )
       return;
     const data = await this.work(() =>
-      this.code.request('git.php', { action: 'rotate_token' }),
+      this.code.request('git.php', { action: 'rotate_token', level }),
     );
     if (data.status === 'success') {
-      this.status = { ...this.status, token: data.token };
+      this.status = {
+        ...this.status,
+        token: data.token,
+        read_token: data.read_token,
+      };
       this.errorMessage = data.warning ?? null;
     } else {
       this.errorMessage = data.error_message;
@@ -497,24 +500,30 @@ export default class GitComponent extends Component {
               <dd class="mono">{{this.status.url}}</dd>
               <dt>Username</dt>
               <dd class="mono">{{this.username}}</dd>
-              <dt>Access token</dt>
-              <dd class="mono">{{this.tokenLabel}}</dd>
             </dl>
-            <div class="actions">
-              <button
-                type="button"
-                class="text-button"
-                {{on "click" this.toggleToken}}
-              >{{if this.showsToken "Hide token" "Show token"}}</button>
-              <CopyButton @text={{this.status.token}} @label="Copy token" />
-              <CopyButton @text={{this.authUrl}} @label="Copy URL with token" />
-              <button
-                type="button"
-                class="text-button danger"
-                disabled={{this.isWorking}}
-                {{on "click" this.rotateToken}}
-              >New token</button>
-            </div>
+            <p class="muted">Both tokens can read everything. Only the all
+              access token can push and deploy.</p>
+            {{#each this.tokens key="level" as |entry|}}
+              <dl class="facts">
+                <dt>{{entry.title}}</dt>
+                <dd class="mono">{{entry.label}}</dd>
+              </dl>
+              <div class="actions">
+                <CopyButton @text={{entry.token}} @label="Copy token" />
+                <CopyButton @text={{entry.url}} @label="Copy URL with token" />
+                <button
+                  type="button"
+                  class="text-button danger"
+                  disabled={{this.isWorking}}
+                  {{on "click" (fn this.rotateToken entry.level)}}
+                >New token</button>
+              </div>
+            {{/each}}
+            <button
+              type="button"
+              class="text-button"
+              {{on "click" this.toggleToken}}
+            >{{if this.showsToken "Hide tokens" "Show tokens"}}</button>
             <p class="muted">New copy</p>
             <pre class="output">{{this.cloneCommand}}</pre>
             <p class="muted">Existing project folder</p>

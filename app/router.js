@@ -23,6 +23,8 @@ Router.map(function () {
     this.route('serve');
     this.route('deploy');
     this.route('git');
+    this.route('claude');
+    this.route('chatgpt');
     this.route('addresses');
     this.route('threads');
     this.route('versions');

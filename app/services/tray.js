@@ -12,6 +12,8 @@ const TITLES = {
   'desk.serve': 'Serve',
   'desk.deploy': 'Deploy',
   'desk.git': 'Git',
+  'desk.claude': 'Use with Claude',
+  'desk.chatgpt': 'Use with ChatGPT',
   'desk.addresses': 'Addresses',
   'desk.threads': 'Threads',
   'desk.versions': 'Versions',

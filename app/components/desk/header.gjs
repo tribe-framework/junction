@@ -4,11 +4,13 @@ import { LinkTo } from '@ember/routing';
 import { on } from '@ember/modifier';
 import junctionName from '../../utils/junction-name.js';
 import Wordmark from '../logo/wordmark.gjs';
+import UseWith from './use-with.gjs';
 
 export default class DeskHeaderComponent extends Component {
   @service auth;
   @service lights;
   @service types;
+  @service view;
 
   <template>
     <header class="gutter header">
@@ -19,6 +21,12 @@ export default class DeskHeaderComponent extends Component {
         {{this.types.webapp.name}}
       </LinkTo>
       <nav class="header-nav" aria-label="Project">
+        <button
+          type="button"
+          class="text-button"
+          {{on "click" this.view.toggle}}
+        >{{if this.view.isOld "New view" "Old view"}}</button>
+        <UseWith />
         <button
           type="button"
           class="text-button"

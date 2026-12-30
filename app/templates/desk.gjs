@@ -4,6 +4,7 @@ import Build from '../components/desk/build.gjs';
 import Header from '../components/desk/header.gjs';
 import Overview from '../components/desk/overview.gjs';
 import Search from '../components/desk/search.gjs';
+import Tables from '../components/desk/tables.gjs';
 import Tray from '../components/tray/shell.gjs';
 <template>
   {{pageTitle "Home"}}
@@ -12,12 +13,16 @@ import Tray from '../components/tray/shell.gjs';
     <Header />
 
     <main class="gutter desk-main">
-      <Search
-        @query={{@controller.q}}
-        @publicOnly={{@controller.publicOnly}}
-        @onQuery={{@controller.setQuery}}
-        @onTogglePublic={{@controller.togglePublicOnly}}
-      ><Overview /></Search>
+      {{#if @controller.view.isOld}}
+        <Tables />
+      {{else}}
+        <Search
+          @query={{@controller.q}}
+          @publicOnly={{@controller.publicOnly}}
+          @onQuery={{@controller.setQuery}}
+          @onTogglePublic={{@controller.togglePublicOnly}}
+        ><Overview /></Search>
+      {{/if}}
     </main>
 
     <Build />
