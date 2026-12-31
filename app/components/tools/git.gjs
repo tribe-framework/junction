@@ -11,6 +11,7 @@ import { isPlainHttp, withToken } from '../../utils/git-access.js';
 import junctionName from '../../utils/junction-name.js';
 import TrayPage from '../tray/page.gjs';
 import CopyButton from '../ui/copy-button.gjs';
+import GitTabs from './git-tabs.gjs';
 import GitCommits from './git-commits.gjs';
 import GitData from './git-data.gjs';
 import GitDiff from './git-diff.gjs';
@@ -346,239 +347,254 @@ export default class GitComponent extends Component {
   isOpen = (kind, key) => this.opened === `${kind}:${key}`;
 
   <template>
-    <TrayPage @kind="One repository of this whole installation" @title="Git">
-      <div aria-live="polite">
-        {{#if this.errorMessage}}
-          <p class="notice notice-danger">{{this.errorMessage}}</p>
-        {{/if}}
-        {{#if this.successMessage}}
-          <div class="notice">
-            {{this.successMessage}}
-            {{#each this.advice as |entry|}}
-              <div>{{entry}}</div>
-            {{/each}}
-          </div>
-        {{/if}}
-      </div>
-
-      {{#if this.status}}
-        {{#if this.status.ready}}
-          {{#if this.status.nested.length}}
-            <p class="notice">These folders have their own git repository, so
-              their files are not part of this one:
-              {{#each this.status.nested as |path|}}
-                <code>{{path}}</code>
-              {{/each}}
-              Remove the
-              <code>.git</code>
-              folder inside them to include them.</p>
+    <TrayPage
+      @kind="One repository of this whole installation"
+      @title="Git & AI"
+    >
+      <:tabs><GitTabs /></:tabs>
+      <:default>
+        <div aria-live="polite">
+          {{#if this.errorMessage}}
+            <p class="notice notice-danger">{{this.errorMessage}}</p>
           {{/if}}
+          {{#if this.successMessage}}
+            <div class="notice">
+              {{this.successMessage}}
+              {{#each this.advice as |entry|}}
+                <div>{{entry}}</div>
+              {{/each}}
+            </div>
+          {{/if}}
+        </div>
 
-          <section class="block">
-            <div class="block-head">
-              <h2 class="section-title">Sync
-                <span class="muted">{{this.status.branch}}</span></h2>
+        {{#if this.status}}
+          {{#if this.status.ready}}
+            {{#if this.status.nested.length}}
+              <p class="notice">These folders have their own git repository, so
+                their files are not part of this one:
+                {{#each this.status.nested as |path|}}
+                  <code>{{path}}</code>
+                {{/each}}
+                Remove the
+                <code>.git</code>
+                folder inside them to include them.</p>
+            {{/if}}
+
+            <section class="block">
+              <div class="block-head">
+                <h2 class="section-title">Sync
+                  <span class="muted">{{this.status.branch}}</span></h2>
+                <button
+                  type="button"
+                  class="text-button"
+                  disabled={{this.isWorking}}
+                  {{on "click" this.load}}
+                >Refresh</button>
+              </div>
+              <p>{{this.summary}}</p>
+
+              {{#if this.status.conflicts.length}}
+                <p class="notice">Both sides changed these files. Choose the
+                  version to keep for each one. The live files do not change
+                  until you sync.</p>
+                {{#each this.status.conflicts key="path" as |file|}}
+                  <div class="row row-line">
+                    <button
+                      type="button"
+                      class="row-title mono"
+                      {{on "click" (fn this.toggle "conflict" file.path)}}
+                    >{{file.path}}</button>
+                    <span class="actions">
+                      <label class="check"><input
+                          type="radio"
+                          name="conflict-{{file.path}}"
+                          checked={{eq
+                            (get this.resolutions file.path)
+                            "server"
+                          }}
+                          {{on "change" (fn this.resolve file.path "server")}}
+                        />
+                        This server{{unless file.server " (deleted)"}}</label>
+                      <label class="check"><input
+                          type="radio"
+                          name="conflict-{{file.path}}"
+                          checked={{eq
+                            (get this.resolutions file.path)
+                            "remote"
+                          }}
+                          {{on "change" (fn this.resolve file.path "remote")}}
+                        />
+                        Pushed{{unless file.remote " (deleted)"}}</label>
+                    </span>
+                  </div>
+                  {{#if (this.isOpen "conflict" file.path)}}
+                    {{#if this.diff}}
+                      <p class="muted">Red lines are on this server. Green lines
+                        were pushed.</p>
+                      <GitDiff @diff={{this.diff}} />
+                    {{/if}}
+                  {{/if}}
+                {{/each}}
+              {{/if}}
+
+              <form class="line-form" {{on "submit" this.sync}}>
+                <label for="commit-message">Describe the changes on this server
+                  (optional)</label>
+                <input
+                  id="commit-message"
+                  type="text"
+                  class="field"
+                  value={{this.message}}
+                  {{on "input" this.updateMessage}}
+                />
+                <button
+                  type="submit"
+                  class="button"
+                  disabled={{this.cannotSync}}
+                >{{if this.isWorking "Working" "Sync"}}</button>
+              </form>
+            </section>
+
+            {{#if this.status.changes.length}}
+              <section class="block">
+                <h2 class="section-title">Changes on this server</h2>
+                {{#each this.status.changes key="path" as |change|}}
+                  <button
+                    type="button"
+                    class="row"
+                    {{on "click" (fn this.toggle "change" change.path)}}
+                  >
+                    <span class="row-title mono">{{change.path}}</span>
+                    <span class="muted">{{change.state}}</span>
+                  </button>
+                  {{#if (this.isOpen "change" change.path)}}
+                    {{#if this.diff}}<GitDiff @diff={{this.diff}} />{{/if}}
+                  {{/if}}
+                {{/each}}
+                {{#if this.hiddenChanges}}
+                  <p class="muted">and {{this.hiddenChanges}} more</p>
+                {{/if}}
+              </section>
+            {{/if}}
+
+            {{#if this.hasPushed}}
+              <section class="block">
+                <h2 class="section-title">Pushed, not applied yet</h2>
+                <GitCommits
+                  @commits={{this.status.incoming}}
+                  @isOpen={{this.isOpen}}
+                  @onToggle={{this.toggle}}
+                  @diff={{this.diff}}
+                />
+                <GitData
+                  @branches={{this.pendingData}}
+                  @url={{this.status.url}}
+                  @isOpen={{this.isOpen}}
+                  @onToggle={{this.toggle}}
+                  @onDelete={{this.removeData}}
+                  @deleteLabel="Discard"
+                  @diff={{this.diff}}
+                  @isWorking={{this.isWorking}}
+                />
+              </section>
+            {{/if}}
+
+            <section class="block">
+              <h2 class="section-title">Connect from your computer</h2>
+              {{#if this.isPlainHttp}}
+                <p class="notice">This address uses HTTP, so the token travels
+                  unencrypted. Set
+                  <code>TRIBE_API_URL</code>
+                  to an HTTPS address.</p>
+              {{/if}}
+              <dl class="facts">
+                <dt>URL</dt>
+                <dd class="mono">{{this.status.url}}</dd>
+                <dt>Username</dt>
+                <dd class="mono">{{this.username}}</dd>
+              </dl>
+              <p class="muted">Both tokens can read everything. Only the all
+                access token can push and deploy.</p>
+              {{#each this.tokens key="level" as |entry|}}
+                <dl class="facts">
+                  <dt>{{entry.title}}</dt>
+                  <dd class="mono">{{entry.label}}</dd>
+                </dl>
+                <div class="actions">
+                  <CopyButton @text={{entry.token}} @label="Copy token" />
+                  <CopyButton
+                    @text={{entry.url}}
+                    @label="Copy URL with token"
+                  />
+                  <button
+                    type="button"
+                    class="text-button danger"
+                    disabled={{this.isWorking}}
+                    {{on "click" (fn this.rotateToken entry.level)}}
+                  >New token</button>
+                </div>
+              {{/each}}
               <button
                 type="button"
                 class="text-button"
-                disabled={{this.isWorking}}
-                {{on "click" this.load}}
-              >Refresh</button>
-            </div>
-            <p>{{this.summary}}</p>
-
-            {{#if this.status.conflicts.length}}
-              <p class="notice">Both sides changed these files. Choose the
-                version to keep for each one. The live files do not change until
-                you sync.</p>
-              {{#each this.status.conflicts key="path" as |file|}}
-                <div class="row row-line">
-                  <button
-                    type="button"
-                    class="row-title mono"
-                    {{on "click" (fn this.toggle "conflict" file.path)}}
-                  >{{file.path}}</button>
-                  <span class="actions">
-                    <label class="check"><input
-                        type="radio"
-                        name="conflict-{{file.path}}"
-                        checked={{eq (get this.resolutions file.path) "server"}}
-                        {{on "change" (fn this.resolve file.path "server")}}
-                      />
-                      This server{{unless file.server " (deleted)"}}</label>
-                    <label class="check"><input
-                        type="radio"
-                        name="conflict-{{file.path}}"
-                        checked={{eq (get this.resolutions file.path) "remote"}}
-                        {{on "change" (fn this.resolve file.path "remote")}}
-                      />
-                      Pushed{{unless file.remote " (deleted)"}}</label>
-                  </span>
-                </div>
-                {{#if (this.isOpen "conflict" file.path)}}
-                  {{#if this.diff}}
-                    <p class="muted">Red lines are on this server. Green lines
-                      were pushed.</p>
-                    <GitDiff @diff={{this.diff}} />
-                  {{/if}}
-                {{/if}}
-              {{/each}}
-            {{/if}}
-
-            <form class="line-form" {{on "submit" this.sync}}>
-              <label for="commit-message">Describe the changes on this server
-                (optional)</label>
-              <input
-                id="commit-message"
-                type="text"
-                class="field"
-                value={{this.message}}
-                {{on "input" this.updateMessage}}
-              />
-              <button
-                type="submit"
-                class="button"
-                disabled={{this.cannotSync}}
-              >{{if this.isWorking "Working" "Sync"}}</button>
-            </form>
-          </section>
-
-          {{#if this.status.changes.length}}
-            <section class="block">
-              <h2 class="section-title">Changes on this server</h2>
-              {{#each this.status.changes key="path" as |change|}}
-                <button
-                  type="button"
-                  class="row"
-                  {{on "click" (fn this.toggle "change" change.path)}}
-                >
-                  <span class="row-title mono">{{change.path}}</span>
-                  <span class="muted">{{change.state}}</span>
-                </button>
-                {{#if (this.isOpen "change" change.path)}}
-                  {{#if this.diff}}<GitDiff @diff={{this.diff}} />{{/if}}
-                {{/if}}
-              {{/each}}
-              {{#if this.hiddenChanges}}
-                <p class="muted">and {{this.hiddenChanges}} more</p>
-              {{/if}}
+                {{on "click" this.toggleToken}}
+              >{{if this.showsToken "Hide tokens" "Show tokens"}}</button>
+              <p class="muted">New copy</p>
+              <pre class="output">{{this.cloneCommand}}</pre>
+              <p class="muted">Existing project folder</p>
+              <pre class="output">{{this.existingCommands}}</pre>
             </section>
-          {{/if}}
 
-          {{#if this.hasPushed}}
             <section class="block">
-              <h2 class="section-title">Pushed, not applied yet</h2>
+              <h2 class="section-title">History</h2>
               <GitCommits
-                @commits={{this.status.incoming}}
+                @commits={{this.status.history}}
                 @isOpen={{this.isOpen}}
                 @onToggle={{this.toggle}}
                 @diff={{this.diff}}
-              />
-              <GitData
-                @branches={{this.pendingData}}
-                @url={{this.status.url}}
-                @isOpen={{this.isOpen}}
-                @onToggle={{this.toggle}}
-                @onDelete={{this.removeData}}
-                @deleteLabel="Discard"
-                @diff={{this.diff}}
-                @isWorking={{this.isWorking}}
               />
             </section>
-          {{/if}}
 
-          <section class="block">
-            <h2 class="section-title">Connect from your computer</h2>
-            {{#if this.isPlainHttp}}
-              <p class="notice">This address uses HTTP, so the token travels
-                unencrypted. Set
-                <code>TRIBE_API_URL</code>
-                to an HTTPS address.</p>
+            {{#if this.pastData.length}}
+              <section class="block">
+                <h2 class="section-title">Data history</h2>
+                <GitData
+                  @branches={{this.pastData}}
+                  @url={{this.status.url}}
+                  @isOpen={{this.isOpen}}
+                  @onToggle={{this.toggle}}
+                  @onRestore={{this.restore}}
+                  @onDelete={{this.removeData}}
+                  @deleteLabel="Delete"
+                  @diff={{this.diff}}
+                  @isWorking={{this.isWorking}}
+                />
+              </section>
             {{/if}}
-            <dl class="facts">
-              <dt>URL</dt>
-              <dd class="mono">{{this.status.url}}</dd>
-              <dt>Username</dt>
-              <dd class="mono">{{this.username}}</dd>
-            </dl>
-            <p class="muted">Both tokens can read everything. Only the all
-              access token can push and deploy.</p>
-            {{#each this.tokens key="level" as |entry|}}
-              <dl class="facts">
-                <dt>{{entry.title}}</dt>
-                <dd class="mono">{{entry.label}}</dd>
-              </dl>
-              <div class="actions">
-                <CopyButton @text={{entry.token}} @label="Copy token" />
-                <CopyButton @text={{entry.url}} @label="Copy URL with token" />
-                <button
-                  type="button"
-                  class="text-button danger"
-                  disabled={{this.isWorking}}
-                  {{on "click" (fn this.rotateToken entry.level)}}
-                >New token</button>
-              </div>
-            {{/each}}
+          {{else}}
+            <p>{{junctionName}}
+              can host a git repository of this whole installation. You push to
+              it from your computer, and Sync exchanges the changes with the
+              live files.</p>
+            <p class="muted">The history starts today. The first commit holds
+              every file except those in
+              <code>.gitignore</code>, such as
+              <code>.env</code>
+              and
+              <code>uploads</code>. If the project folder already has a
+              <code>.git</code>
+              folder, it is deleted with its history and remotes.</p>
             <button
               type="button"
-              class="text-button"
-              {{on "click" this.toggleToken}}
-            >{{if this.showsToken "Hide tokens" "Show tokens"}}</button>
-            <p class="muted">New copy</p>
-            <pre class="output">{{this.cloneCommand}}</pre>
-            <p class="muted">Existing project folder</p>
-            <pre class="output">{{this.existingCommands}}</pre>
-          </section>
-
-          <section class="block">
-            <h2 class="section-title">History</h2>
-            <GitCommits
-              @commits={{this.status.history}}
-              @isOpen={{this.isOpen}}
-              @onToggle={{this.toggle}}
-              @diff={{this.diff}}
-            />
-          </section>
-
-          {{#if this.pastData.length}}
-            <section class="block">
-              <h2 class="section-title">Data history</h2>
-              <GitData
-                @branches={{this.pastData}}
-                @url={{this.status.url}}
-                @isOpen={{this.isOpen}}
-                @onToggle={{this.toggle}}
-                @onRestore={{this.restore}}
-                @onDelete={{this.removeData}}
-                @deleteLabel="Delete"
-                @diff={{this.diff}}
-                @isWorking={{this.isWorking}}
-              />
-            </section>
+              class="button"
+              disabled={{this.isWorking}}
+              {{on "click" this.setup}}
+            >{{if this.isWorking "Setting up" "Set up git"}}</button>
           {{/if}}
-        {{else}}
-          <p>{{junctionName}}
-            can host a git repository of this whole installation. You push to it
-            from your computer, and Sync exchanges the changes with the live
-            files.</p>
-          <p class="muted">The history starts today. The first commit holds
-            every file except those in
-            <code>.gitignore</code>, such as
-            <code>.env</code>
-            and
-            <code>uploads</code>. If the project folder already has a
-            <code>.git</code>
-            folder, it is deleted with its history and remotes.</p>
-          <button
-            type="button"
-            class="button"
-            disabled={{this.isWorking}}
-            {{on "click" this.setup}}
-          >{{if this.isWorking "Setting up" "Set up git"}}</button>
+        {{else if this.isWorking}}
+          <p class="muted">Loading</p>
         {{/if}}
-      {{else if this.isWorking}}
-        <p class="muted">Loading</p>
-      {{/if}}
+      </:default>
     </TrayPage>
   </template>
 }

@@ -11,14 +11,16 @@ const TITLES = {
   'desk.applications': 'Code',
   'desk.serve': 'Serve',
   'desk.deploy': 'Deploy',
-  'desk.git': 'Git',
-  'desk.claude': 'Use with Claude',
-  'desk.chatgpt': 'Use with ChatGPT',
+  'desk.git': 'Git & AI',
+  'desk.claude': 'Claude',
+  'desk.chatgpt': 'ChatGPT',
   'desk.addresses': 'Addresses',
   'desk.threads': 'Threads',
   'desk.versions': 'Versions',
   'desk.settings': 'Settings',
 };
+
+const GIT_TABS = ['desk.git', 'desk.claude', 'desk.chatgpt'];
 
 export default class TrayService extends Service {
   @service router;
@@ -73,6 +75,7 @@ export default class TrayService extends Service {
 
   keyOf(name, { slug, type, id }) {
     if (name.startsWith('desk.track.')) return `track:${slug}`;
+    if (GIT_TABS.includes(name)) return 'desk.git';
     return [name, type, id].filter(Boolean).join(':');
   }
 

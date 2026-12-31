@@ -5,7 +5,7 @@ const TOOLS = [
   { title: 'Code', route: 'desk.applications' },
   { title: 'Serve', route: 'desk.serve' },
   { title: 'Deploy', route: 'desk.deploy' },
-  { title: 'Git', route: 'desk.git' },
+  { title: 'Git & AI', route: 'desk.git' },
   { title: 'Addresses', route: 'desk.addresses' },
   { title: 'API keys', route: 'desk.track.index', track: 'apikey_record' },
   { title: 'Threads', route: 'desk.threads', isLoomOnly: true },

@@ -1,7 +1,7 @@
 import pageTitle from 'ember-page-title/helpers/page-title';
 import Assistant from '../../components/tools/assistant.gjs';
 <template>
-  {{pageTitle "Use with Claude"}}
+  {{pageTitle "Claude"}}
   <Assistant
     @name="Claude"
     @app="Claude Code"
