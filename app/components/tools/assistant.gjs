@@ -5,8 +5,7 @@ import { action } from '@ember/object';
 import { on } from '@ember/modifier';
 import { fn } from '@ember/helper';
 import { LinkTo } from '@ember/routing';
-import ENV from 'junction/config/environment';
-import { withToken } from '../../utils/git-access.js';
+import { READ_ONLY_ENDING, promptFor } from '../../utils/git-access.js';
 import TrayPage from '../tray/page.gjs';
 import CopyButton from '../ui/copy-button.gjs';
 import GitTabs from './git-tabs.gjs';
@@ -31,7 +30,7 @@ export default class AssistantComponent extends Component {
       this.level(
         'Read only',
         'can see everything, and cannot change anything.',
-        'This access is read-only. Then ask me what I want to know.',
+        READ_ONLY_ENDING,
         readToken,
       ),
       this.level(
@@ -44,13 +43,12 @@ export default class AssistantComponent extends Component {
   }
 
   level(title, ability, ending, token) {
-    const promptWith = (secret) =>
-      `Clone this repository, read its AGENTS.md fully and follow it. ${ending}\n\ngit clone --single-branch ${withToken(this.status.url, ENV.JUNCTION_SLUG, secret)}`;
+    const { url } = this.status;
     return {
       title,
       ability,
-      prompt: promptWith(token),
-      shownPrompt: promptWith(HIDDEN),
+      prompt: promptFor(url, ending, token),
+      shownPrompt: promptFor(url, ending, HIDDEN),
     };
   }
 

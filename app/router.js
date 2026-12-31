@@ -13,7 +13,6 @@ Router.map(function () {
 
   this.route('desk', { path: '/' }, function () {
     this.route('analytics');
-    this.route('docs');
 
     this.route('blueprint');
     this.route('new-track', { path: '/blueprint/new' });

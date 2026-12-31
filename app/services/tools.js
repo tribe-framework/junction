@@ -10,7 +10,6 @@ const TOOLS = [
   { title: 'API keys', route: 'desk.track.index', track: 'apikey_record' },
   { title: 'Threads', route: 'desk.threads', isLoomOnly: true },
   { title: 'Versions', route: 'desk.versions' },
-  { title: 'Docs', route: 'desk.docs' },
   { title: 'Settings', route: 'desk.settings' },
 ];
 

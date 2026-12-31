@@ -11,7 +11,7 @@ import eq from 'ember-truth-helpers/helpers/eq';
 import not from 'ember-truth-helpers/helpers/not';
 import fileUrl from '../../helpers/file-url.js';
 import SearchGroup from './search-group.gjs';
-import UploadBox from './upload-box.gjs';
+import UseWithAi from './use-with-ai.gjs';
 
 const PER_PAGE = 10;
 
@@ -249,7 +249,7 @@ export default class DeskSearchComponent extends Component {
             }}</span>
         </div>
       </div>
-      <UploadBox />
+      <UseWithAi />
     </div>
 
     <div aria-live="polite">

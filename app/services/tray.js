@@ -4,7 +4,6 @@ import { tracked } from '@glimmer/tracking';
 
 const TITLES = {
   'desk.analytics': 'Visitors',
-  'desk.docs': 'Docs',
   'desk.blueprint': 'Blueprint',
   'desk.paste-blueprint': 'Paste a blueprint',
   'desk.new-track': 'New track',
