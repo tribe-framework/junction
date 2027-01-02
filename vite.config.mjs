@@ -20,7 +20,9 @@ export default defineConfig(({ mode }) => {
         const cookies = proxyRes.headers['set-cookie'];
         if (cookies) {
           proxyRes.headers['set-cookie'] = cookies.map((cookie) =>
-            cookie.replace(/;\s*secure/gi, '').replace(/;\s*domain=[^;]+/gi, ''),
+            cookie
+              .replace(/;\s*secure/gi, '')
+              .replace(/;\s*domain=[^;]+/gi, ''),
           );
         }
       });
@@ -42,7 +44,8 @@ export default defineConfig(({ mode }) => {
       ...(liveTribe
         ? {
             proxy: {
-              '^/(api|auth|uploads|search|upgrades|applications|code|git|visitors)\\.php': toLiveTribe,
+              '^/(api|auth|uploads|search|upgrades|applications|code|git|visitors|loom|backup)\\.php':
+                toLiveTribe,
               '^/uploads/': toLiveTribe,
             },
           }

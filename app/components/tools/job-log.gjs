@@ -30,6 +30,9 @@ export default class JobLogComponent extends Component {
       cronicle: 'Switching Cronicle of',
       access: 'Changing the addresses of',
       up: 'Applying the update to',
+      backup: 'Backing up',
+      restore: 'Restoring a snapshot of',
+      restic: 'Installing restic for',
     };
     return `${labels[this.job.kind] ?? this.job.kind} ${this.job.thread}`;
   }

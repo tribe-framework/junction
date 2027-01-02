@@ -15,6 +15,7 @@ const TITLES = {
   'desk.chatgpt': 'ChatGPT',
   'desk.addresses': 'Addresses',
   'desk.threads': 'Threads',
+  'desk.backup': 'Backup',
   'desk.versions': 'Versions',
   'desk.settings': 'Settings',
 };

@@ -9,6 +9,7 @@ const TOOLS = [
   { title: 'Addresses', route: 'desk.addresses' },
   { title: 'API keys', route: 'desk.track.index', track: 'apikey_record' },
   { title: 'Threads', route: 'desk.threads', isLoomOnly: true },
+  { title: 'Backup', route: 'desk.backup', isLoomOnly: true },
   { title: 'Versions', route: 'desk.versions' },
   { title: 'Settings', route: 'desk.settings' },
 ];

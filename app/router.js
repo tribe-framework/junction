@@ -26,6 +26,7 @@ Router.map(function () {
     this.route('chatgpt');
     this.route('addresses');
     this.route('threads');
+    this.route('backup');
     this.route('versions');
     this.route('settings');
 
