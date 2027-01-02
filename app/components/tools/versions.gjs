@@ -14,7 +14,7 @@ import eq from 'ember-truth-helpers/helpers/eq';
 
 const SOURCE_LABELS = {
   github: 'GitHub',
-  custom: 'applications/junction',
+  custom: 'plugins',
   loom: 'Loom',
 };
 
@@ -69,8 +69,8 @@ export default class VersionsComponent extends Component {
     return this.junction?.source === 'github' ? 'Latest tag' : 'Prepared dist';
   }
 
-  get customFiles() {
-    return (this.custom?.files ?? []).join(', ');
+  get customPlugins() {
+    return (this.custom?.plugins ?? []).join(', ');
   }
 
   get customDist() {
@@ -327,7 +327,7 @@ export default class VersionsComponent extends Component {
   buildJunction() {
     this.run(
       'build_junction',
-      `Build a custom ${junctionName} from ${this.custom.latest?.tag ?? 'the latest tag'} with the files in applications/junction? The build runs in the background and takes several minutes. The installed ${junctionName} does not change until you update it.`,
+      `Build a custom ${junctionName} from ${this.custom.latest?.tag ?? 'the latest tag'} with the installed plugins? The build runs in the background and takes several minutes. The installed ${junctionName} does not change until you update it.`,
     );
   }
 
@@ -518,8 +518,8 @@ export default class VersionsComponent extends Component {
               >{{if this.isBuilding "Building" "Build"}}</button>
             </div>
             <dl class="facts">
-              <dt>Files</dt>
-              <dd class="mono">{{this.customFiles}}</dd>
+              <dt>Plugins</dt>
+              <dd class="mono">{{this.customPlugins}}</dd>
               <dt>Prepared dist</dt>
               <dd>
                 {{#if this.customDist}}
@@ -567,9 +567,8 @@ export default class VersionsComponent extends Component {
             <p class="muted">A build prepares the dist only. Install it with
               Update all.
               {{#if this.custom.is_loom}}
-                Threads of this Loom without their own
-                <code>applications/junction</code>
-                files install it from their own Versions page.
+                Threads of this Loom without their own plugins install it from
+                their own Versions page.
               {{/if}}</p>
           </section>
         {{/if}}

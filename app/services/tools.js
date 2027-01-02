@@ -11,6 +11,7 @@ const TOOLS = [
   { title: 'Threads', route: 'desk.threads', isLoomOnly: true },
   { title: 'Backup', route: 'desk.backup', isLoomOnly: true },
   { title: 'Versions', route: 'desk.versions' },
+  { title: 'Plugins', route: 'desk.plugins' },
   { title: 'Settings', route: 'desk.settings' },
 ];
 

@@ -17,6 +17,7 @@ const TITLES = {
   'desk.threads': 'Threads',
   'desk.backup': 'Backup',
   'desk.versions': 'Versions',
+  'desk.plugins': 'Plugins',
   'desk.settings': 'Settings',
 };
 

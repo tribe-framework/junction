@@ -28,6 +28,7 @@ Router.map(function () {
     this.route('threads');
     this.route('backup');
     this.route('versions');
+    this.route('plugins');
     this.route('settings');
 
     this.route('track', { path: '/track/:slug' }, function () {
