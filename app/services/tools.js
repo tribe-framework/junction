@@ -1,4 +1,5 @@
 import Service, { service } from '@ember/service';
+import { tools } from '../utils/plugins.js';
 
 const TOOLS = [
   { title: 'Blueprint', route: 'desk.blueprint' },
@@ -13,6 +14,7 @@ const TOOLS = [
   { title: 'Versions', route: 'desk.versions' },
   { title: 'Plugins', route: 'desk.plugins' },
   { title: 'Settings', route: 'desk.settings' },
+  ...tools,
 ];
 
 export default class ToolsService extends Service {

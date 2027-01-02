@@ -1,5 +1,6 @@
 import EmberRouter from '@embroider/router';
 import config from 'junction/config/environment';
+import { addRoutes } from './utils/plugins.js';
 
 export default class Router extends EmberRouter {
   location = config.locationType;
@@ -50,5 +51,9 @@ Router.map(function () {
     this.route('search');
     this.route('dist');
     this.route('access');
+
+    addRoutes(this, 'deskRoutes');
   });
+
+  addRoutes(this, 'routes');
 });
