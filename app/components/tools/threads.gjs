@@ -14,7 +14,7 @@ const threadName = (thread) =>
   thread.junction_slug ? nameFromSlug(thread.junction_slug) : junctionName;
 
 export default class ThreadsComponent extends Component {
-  @service loom;
+  @service('threads') loom;
 
   @tracked picks = {};
 
@@ -129,7 +129,7 @@ export default class ThreadsComponent extends Component {
             <span class="danger">no free port block left</span>
           {{/if}}</p>
 
-        <JobLog />
+        <JobLog @source={{this.loom}} />
 
         {{#each this.loom.threads as |thread|}}
           <section class="block">

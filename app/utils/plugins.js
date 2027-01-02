@@ -4,6 +4,20 @@ const plugins = Object.values(
 
 export const tools = plugins.flatMap((plugin) => plugin.tools ?? []);
 
+export const placeTools = (list) =>
+  tools.reduce((all, tool) => {
+    const at = all.findIndex(({ route }) =>
+      [tool.before].flat().includes(route),
+    );
+    return at === -1
+      ? [...all, tool]
+      : [...all.slice(0, at), tool, ...all.slice(at)];
+  }, list);
+
+export const indexParts = plugins.flatMap((plugin) => plugin.index ?? []);
+
+export const tabs = Object.assign({}, ...plugins.map((plugin) => plugin.tabs));
+
 export const titles = Object.assign(
   {},
   ...plugins.map((plugin) => plugin.titles),

@@ -12,19 +12,17 @@ export default class LoomService extends Service {
   timer = null;
 
   get endpoint() {
-    return (ENV.TribeENV?.API_URL ?? '').replace(/\/+$/, '') + '/loom.php';
+    return (
+      (ENV.TribeENV?.API_URL ?? '').replace(/\/+$/, '') + '/access.php?mode=1'
+    );
   }
 
   get isLoom() {
-    return this.status?.is_loom === true;
+    return this.status?.is_loom ?? this.status?.mode === 'loom';
   }
 
   get hasAgent() {
     return this.status?.agent === true;
-  }
-
-  get threads() {
-    return this.status?.threads ?? [];
   }
 
   get isBusy() {

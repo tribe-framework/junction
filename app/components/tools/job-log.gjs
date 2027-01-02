@@ -1,5 +1,4 @@
 import Component from '@glimmer/component';
-import { service } from '@ember/service';
 import { on } from '@ember/modifier';
 import { modifier } from 'ember-modifier';
 import eq from 'ember-truth-helpers/helpers/eq';
@@ -9,14 +8,8 @@ const followTail = modifier((element, [log]) => {
 });
 
 export default class JobLogComponent extends Component {
-  @service loom;
-
-  get source() {
-    return this.args.source ?? this.loom;
-  }
-
   get job() {
-    return this.source.job;
+    return this.args.source.job;
   }
 
   get title() {
@@ -49,8 +42,8 @@ export default class JobLogComponent extends Component {
           <button
             type="button"
             class="text-button"
-            disabled={{this.source.isBusy}}
-            {{on "click" this.source.closeJob}}
+            disabled={{@source.isBusy}}
+            {{on "click" @source.closeJob}}
           >Close</button>
         </div>
         {{#if this.job.error}}

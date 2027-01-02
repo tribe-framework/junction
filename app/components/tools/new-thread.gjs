@@ -21,7 +21,7 @@ function nameWords(raw) {
 }
 
 export default class NewThreadComponent extends Component {
-  @service loom;
+  @service('threads') loom;
 
   @tracked rawName = '';
   @tracked ownName = false;

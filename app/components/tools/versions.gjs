@@ -16,6 +16,7 @@ const SOURCE_LABELS = {
   github: 'GitHub',
   custom: 'plugins',
   loom: 'Loom',
+  shared: 'Loom',
 };
 
 export default class VersionsComponent extends Component {
@@ -69,18 +70,19 @@ export default class VersionsComponent extends Component {
     return this.junction?.source === 'github' ? 'Latest tag' : 'Prepared dist';
   }
 
-  get customPlugins() {
-    return (this.custom?.plugins ?? []).join(', ');
-  }
-
-  get customDist() {
-    const dist = this.custom?.dist;
-    if (!dist) return null;
-    return {
-      version: dist.version,
-      date: this.formatDate(dist.built_at),
-      current: !this.custom.rebuild_available,
-    };
+  get builds() {
+    return [this.custom, this.custom?.threads]
+      .filter((build) => build?.plugins.length)
+      .map((build) => ({
+        title:
+          build === this.custom ? 'This installation' : 'Threads of this Loom',
+        plugins: build.plugins.join(', '),
+        dist: build.dist && {
+          version: build.dist.version,
+          date: this.formatDate(build.dist.built_at),
+        },
+        isCurrent: !build.rebuild_available,
+      }));
   }
 
   get isBuilding() {
@@ -518,22 +520,19 @@ export default class VersionsComponent extends Component {
               >{{if this.isBuilding "Building" "Build"}}</button>
             </div>
             <dl class="facts">
-              <dt>Plugins</dt>
-              <dd class="mono">{{this.customPlugins}}</dd>
-              <dt>Prepared dist</dt>
-              <dd>
-                {{#if this.customDist}}
-                  {{this.customDist.version}},
-                  {{this.customDist.date}}
-                  {{if
-                    this.customDist.current
-                    "(up to date)"
-                    "(rebuild available)"
-                  }}
-                {{else}}
-                  None yet
-                {{/if}}
-              </dd>
+              {{#each this.builds key="title" as |build|}}
+                <dt>{{build.title}}</dt>
+                <dd>
+                  <span class="mono">{{build.plugins}}</span><br />
+                  {{#if build.dist}}
+                    {{build.dist.version}},
+                    {{build.dist.date}}
+                    {{if build.isCurrent "(up to date)" "(rebuild available)"}}
+                  {{else}}
+                    None yet
+                  {{/if}}
+                </dd>
+              {{/each}}
               <dt>Latest {{junctionName}} tag</dt>
               <dd>
                 {{#if this.custom.latest}}
@@ -567,8 +566,8 @@ export default class VersionsComponent extends Component {
             <p class="muted">A build prepares the dist only. Install it with
               Update all.
               {{#if this.custom.is_loom}}
-                Threads of this Loom without their own plugins install it from
-                their own Versions page.
+                Threads that use every published plugin install the Loom's build
+                from their own Versions page. Other Threads make their own.
               {{/if}}</p>
           </section>
         {{/if}}

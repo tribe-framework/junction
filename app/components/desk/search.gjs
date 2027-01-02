@@ -11,7 +11,7 @@ import eq from 'ember-truth-helpers/helpers/eq';
 import not from 'ember-truth-helpers/helpers/not';
 import fileUrl from '../../helpers/file-url.js';
 import SearchGroup from './search-group.gjs';
-import UseWithAi from './use-with-ai.gjs';
+import { indexParts } from '../../utils/plugins.js';
 
 const PER_PAGE = 10;
 
@@ -249,7 +249,9 @@ export default class DeskSearchComponent extends Component {
             }}</span>
         </div>
       </div>
-      <UseWithAi />
+      {{#each indexParts as |Part|}}
+        <Part />
+      {{/each}}
     </div>
 
     <div aria-live="polite">

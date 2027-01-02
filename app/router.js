@@ -22,12 +22,7 @@ Router.map(function () {
     this.route('applications');
     this.route('serve');
     this.route('deploy');
-    this.route('git');
-    this.route('claude');
-    this.route('chatgpt');
     this.route('addresses');
-    this.route('threads');
-    this.route('backup');
     this.route('versions');
     this.route('plugins');
     this.route('settings');

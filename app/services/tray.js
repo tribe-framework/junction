@@ -1,7 +1,7 @@
 import Service, { service } from '@ember/service';
 import { action } from '@ember/object';
 import { tracked } from '@glimmer/tracking';
-import { titles, tools } from '../utils/plugins.js';
+import { tabs, titles, tools } from '../utils/plugins.js';
 
 const TITLES = {
   'desk.analytics': 'Visitors',
@@ -11,12 +11,7 @@ const TITLES = {
   'desk.applications': 'Code',
   'desk.serve': 'Serve',
   'desk.deploy': 'Deploy',
-  'desk.git': 'Git & AI',
-  'desk.claude': 'Claude',
-  'desk.chatgpt': 'ChatGPT',
   'desk.addresses': 'Addresses',
-  'desk.threads': 'Threads',
-  'desk.backup': 'Backup',
   'desk.versions': 'Versions',
   'desk.plugins': 'Plugins',
   'desk.settings': 'Settings',
@@ -25,8 +20,6 @@ const TITLES = {
   ),
   ...titles,
 };
-
-const GIT_TABS = ['desk.git', 'desk.claude', 'desk.chatgpt'];
 
 export default class TrayService extends Service {
   @service router;
@@ -81,7 +74,7 @@ export default class TrayService extends Service {
 
   keyOf(name, { slug, type, id }) {
     if (name.startsWith('desk.track.')) return `track:${slug}`;
-    if (GIT_TABS.includes(name)) return 'desk.git';
+    if (tabs[name]) return tabs[name];
     return [name, type, id].filter(Boolean).join(':');
   }
 
